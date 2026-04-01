@@ -1,0 +1,220 @@
+Metadata-Version: 2.4
+Name: personal-finance
+Version: 0.0.1
+Summary: A Python package for personal finance management. It ingests transaction data from bank statement exports, assigns categories to income and expenses, and produces structured financial reports such as balance sheets and income statements.
+Author-email: James Smith <jsmith.finance@example.com>
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: pydantic>=2.7
+Requires-Dist: pydantic-settings>=2.2
+Requires-Dist: pandas>=2.2
+Requires-Dist: numpy>=1.26
+Requires-Dist: sqlalchemy>=2.0
+Requires-Dist: openpyxl>=3.1
+Requires-Dist: xlrd>=2.0
+Requires-Dist: pdfplumber>=0.10
+Requires-Dist: python-dateutil>=2.9
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: typer>=0.12
+Requires-Dist: rich>=13.7
+Provides-Extra: dev
+Requires-Dist: pytest>=8.2; extra == "dev"
+Requires-Dist: pytest-cov>=5.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23; extra == "dev"
+Requires-Dist: ruff>=0.4; extra == "dev"
+Requires-Dist: mypy>=1.10; extra == "dev"
+Requires-Dist: pre-commit>=3.7; extra == "dev"
+Requires-Dist: ipython>=8.24; extra == "dev"
+Provides-Extra: ml
+Requires-Dist: scikit-learn>=1.4; extra == "ml"
+Requires-Dist: joblib>=1.4; extra == "ml"
+Provides-Extra: web
+Requires-Dist: fastapi>=0.111; extra == "web"
+Requires-Dist: uvicorn[standard]>=0.29; extra == "web"
+Requires-Dist: jinja2>=3.1; extra == "web"
+Requires-Dist: python-multipart>=0.0.9; extra == "web"
+Provides-Extra: reports
+Requires-Dist: weasyprint>=62.0; extra == "reports"
+Requires-Dist: plotly>=5.22; extra == "reports"
+Requires-Dist: kaleido>=0.2; extra == "reports"
+Provides-Extra: prices
+Requires-Dist: yfinance>=0.2; extra == "prices"
+Requires-Dist: requests>=2.31; extra == "prices"
+Provides-Extra: all
+Requires-Dist: personal-finance[dev,ml,prices,reports,web]; extra == "all"
+
+# Personal Finance
+
+A Python-based personal finance management system for tracking assets, liabilities, income, expenses, investments, and budgets.
+
+## Features
+
+### Phase 1 (Current)
+- **Balance Sheet**: Track assets (bank accounts, investments), liabilities (HECS, loans), and equity
+- **Income Statement**: Monitor income and categorized expenses
+- **Investment Portfolio**: Track stocks, ETFs, crypto with performance metrics
+- **Budget Planning**: Set monthly budgets by category
+- **Budget Tracking**: Compare actual spending vs budget
+- **Bank Statement Import**: Import transactions with ML-powered categorization
+
+### Phase 2 (Planned)
+- Web dashboard with interactive charts
+- PDF report generation
+- Financial modeling (mortgage calculator, projections)
+
+## Requirements
+
+- Python 3.12+ (developed on 3.14)
+- SQLite (included with Python)
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/yourusername/personal-finance.git
+cd personal-finance
+```
+
+### 2. Create virtual environment
+
+**Using venv (recommended):**
+```bash
+python -m venv .venv
+
+# Windows
+.venv\Scripts\activate
+
+# macOS/Linux
+source .venv/bin/activate
+```
+
+**Using PyCharm:**
+- Open project in PyCharm
+- PyCharm will detect `pyproject.toml` and offer to create a venv
+- Or: File → Settings → Project → Python Interpreter → Add Interpreter
+
+### 3. Install dependencies
+
+```bash
+# Core dependencies only
+pip install -e .
+
+# With development tools
+pip install -e ".[dev]"
+
+# With everything
+pip install -e ".[all]"
+```
+
+### 4. Initialize the database
+
+```bash
+python scripts/init_db.py
+```
+
+### 5. Import your existing data
+
+```bash
+python scripts/importer.py path/to/your/spreadsheet.xlsx
+```
+
+## Project Structure
+
+```
+personal_finance/
+├── src/finance/          # Main application code
+│   ├── models/           # Pydantic data models
+│   ├── services/         # Business logic
+│   ├── importers/        # Bank statement parsers
+│   ├── exporters/        # PDF/Excel generators
+│   ├── storage/          # Database layer
+│   └── utils/            # Shared utilities
+├── config/               # YAML configuration files
+├── data/                 # Local data storage (gitignored)
+├── tests/                # Test suite
+├── notebooks/            # Jupyter notebooks for exploration
+└── scripts/              # CLI scripts
+```
+
+## Quick Start
+
+```python
+from finance.services import Ledger, StatementGenerator
+from finance.storage import get_session
+
+# Initialize
+session = get_session()
+ledger = Ledger(session)
+generator = StatementGenerator(ledger)
+
+# Generate balance sheet
+balance_sheet = generator.generate_balance_sheet(as_of=date.today())
+print(f"Net Worth: ${balance_sheet.net_worth:,.2f}")
+
+# Generate income statement
+income_statement = generator.generate_income_statement(
+    start=date(2024, 1, 1),
+    end=date(2024, 12, 31)
+)
+print(f"Savings Rate: {income_statement.savings_rate:.1%}")
+```
+
+## Configuration
+
+### Chart of Accounts
+
+Edit `config/accounts.yaml` to define your accounts:
+
+```yaml
+accounts:
+  assets:
+    - code: "1010"
+      name: "CommBank Everyday"
+      sub_type: BANK_CHECKING
+```
+
+### Categories
+
+Edit `config/categories.yaml` to define expense categories:
+
+```yaml
+categories:
+  expenses:
+    - id: "EXP-FOOD"
+      name: "Food & Drink"
+      keywords: ["restaurant", "cafe", "uber eats"]
+```
+
+## Development
+
+### Running tests
+
+```bash
+pytest
+
+# With coverage
+pytest --cov=finance --cov-report=html
+```
+
+### Code quality
+
+```bash
+# Lint and format
+ruff check src tests
+ruff format src tests
+
+# Type checking
+mypy src
+```
+
+### Pre-commit hooks
+
+```bash
+pre-commit install
+```
+
+## License
+
+MIT

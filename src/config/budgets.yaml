@@ -1,0 +1,178 @@
+# ================================================================================================================ #
+#                                                  Personal Finance                                                #
+#                                               Budget Configuration                                               #
+# ================================================================================================================ #
+# This file defines default budget allocations and templates for the budgeting system.
+#
+# Zero-Based Budgeting Philosophy:
+#   Income = Expenses + Savings
+#   Each month starts fresh - no rollover between months
+#   When Expenses > Income, savings becomes negative (dissaving)
+#
+# Allocation Modes:
+#   - fixed: Fixed dollar amount per month
+#   - pct_income: Percentage of actual income for the month
+#
+# Savings Tracking:
+#   Savings are tracked via manually tagged transfers from bank accounts to
+#   savings/investment accounts. The transfer_category field maps to TransferCategory
+#   values in transaction enrichment.
+#
+# Usage:
+#   pf budget create                       # Use defaults
+#   pf budget create --template conservative
+#   pf budget create --copy-from 2025-12
+#   pf budget explain                      # Learn about zero-based budgeting
+# ================================================================================================================ #
+
+# ------------------------------------------------------------------------------------------------------------ #
+#                                              Default Allocations                                             #
+# ------------------------------------------------------------------------------------------------------------ #
+defaults:
+  # Income categories
+  income:
+    salary:
+      mode: fixed
+      amount: 4000.00
+      notes: "Expected salary income"
+
+    investment_return:
+      mode: fixed
+      amount: 50.00
+      notes: "Expected dividends, interest"
+
+    cashback:
+      mode: fixed
+      amount: 0.00
+      notes: "Expected cashback and rewards"
+
+  # Expense categories
+  expenses:
+    housing:
+      mode: fixed
+      amount: 0.00
+      notes: "Rent/mortgage - fixed cost"
+
+    utilities:
+      mode: fixed
+      amount: 200.00
+      notes: "Electricity, gas, water, internet"
+
+    groceries:
+      mode: fixed
+      amount: 300.00
+      notes: "Supermarket and food supplies"
+
+    transport:
+      mode: fixed
+      amount: 400.00
+      notes: "Public transport, fuel, parking"
+
+    health:
+      mode: fixed
+      amount: 300.00
+      notes: "Medical, pharmacy, health insurance"
+
+    pet:
+      mode: fixed
+      amount: 300.00
+      notes: "Pet food, vet, supplies"
+
+    dining:
+      mode: fixed
+      amount: 600.00
+      notes: "Restaurants, cafes, takeaway"
+
+    leisure:
+      mode: fixed
+      amount: 100
+      notes: "Entertainment, subscriptions, hobbies"
+
+    holidays:
+      mode: fixed
+      amount: 0
+      notes: "Travel, accommodation"
+
+    shopping:
+      mode: fixed
+      amount: 500.00
+      notes: "Clothing, household items"
+
+    bless:
+      mode: pct_income
+      percentage: 10.0
+      notes: "Charitable giving, tithes"
+
+    other:
+      mode: fixed
+      amount: 100.00
+      notes: "Miscellaneous expenses"
+
+  # Savings categories (zero-based budgeting: Income = Expenses + Savings)
+  # Category names match TransferCategory enum values for consistency
+  savings:
+    savings_emergency:
+      mode: fixed
+      amount: 1500.00
+      notes: "Emergency fund contributions"
+
+    savings_home:
+      mode: fixed
+      amount: 0
+      notes: "House deposit savings"
+
+    investment:
+      mode: fixed
+      amount: 0
+      notes: "Investment contributions"
+
+
+# ------------------------------------------------------------------------------------------------------------ #
+#                                                   Templates                                                  #
+# ------------------------------------------------------------------------------------------------------------ #
+templates:
+  # Conservative template - maximize savings
+  conservative:
+    description: "Minimize spending, maximize savings"
+    expenses:
+      dining:
+        mode: pct_income
+        percentage: 5.0
+      leisure:
+        mode: pct_income
+        percentage: 3.0
+      holidays:
+        mode: pct_income
+        percentage: 3.0
+      shopping:
+        mode: fixed
+        amount: 100.00
+
+  # Balanced template - moderate spending
+  balanced:
+    description: "Balanced approach to spending and saving"
+    # Uses defaults with minor adjustments
+    expenses:
+      dining:
+        mode: pct_income
+        percentage: 8.0
+      leisure:
+        mode: pct_income
+        percentage: 5.0
+
+  # Generous template - more discretionary spending
+  generous:
+    description: "More room for discretionary spending"
+    expenses:
+      dining:
+        mode: pct_income
+        percentage: 15.0
+      leisure:
+        mode: pct_income
+        percentage: 8.0
+      holidays:
+        mode: pct_income
+        percentage: 8.0
+      shopping:
+        mode: fixed
+        amount: 400.00

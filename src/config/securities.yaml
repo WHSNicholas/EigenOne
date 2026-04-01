@@ -1,0 +1,40 @@
+# -------------------------------------------------------------------------------------------------------------------- #
+#                                                   Personal Finance                                                   #
+#                                               Securities Configuration                                               #
+# -------------------------------------------------------------------------------------------------------------------- #
+#
+# This file contains optional symbol mappings and security metadata.
+# Most symbols are auto-detected based on market:
+#   - ASX securities: VGS → VGS.AX
+#   - Crypto: BTC → BTC-AUD
+#   - US stocks (NYSE/NASDAQ): AAPL → AAPL (unchanged)
+#
+# Only add entries here if the auto-detection doesn't work correctly.
+#
+# Example entry:
+#   securities:
+#     VDHG:
+#       yahoo_symbol: VDHG.AX
+#       name: Vanguard Diversified High Growth
+#       market: ASX
+#       asset_class: etf
+#
+# -------------------------------------------------------------------------------------------------------------------- #
+
+# Add custom symbol mappings here if needed
+# Example overrides:
+#
+# securities:
+#   VGS:
+#     yahoo_symbol: VGS.AX
+#     name: Vanguard MSCI Index International
+#     market: ASX
+#     asset_class: etf
+#
+#   DOGE:
+#     yahoo_symbol: DOGE-AUD
+#     name: Dogecoin
+#     market: CRYPTO
+#     asset_class: crypto
+
+securities: {}

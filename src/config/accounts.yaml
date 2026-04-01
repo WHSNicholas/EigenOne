@@ -1,0 +1,132 @@
+# -------------------------------------------------------------------------------------------------------------------- #
+#                                                   Personal Finance                                                   #
+#                                              Configurations - Accounts                                               #
+# -------------------------------------------------------------------------------------------------------------------- #
+
+# %% 1. Assets -----------------------------------------------------------------------------------------------
+assets:
+  # Bank Accounts
+  anz_everyday:
+    name: ANZ Plus - Everyday
+    type: asset
+    sub_type: bank_transaction
+    owner: james_smith
+    institution: anz
+    opening_date: 2023-03-18
+    opening_balance: 0.00
+    bank_details:
+      bsb: "062000"
+      account_number: "123456789"
+
+  anz_growth_saver:
+    name: ANZ Plus - Growth Saver
+    type: asset
+    sub_type: bank_savings
+    owner: james_smith
+    institution: anz
+    opening_date: 2023-03-18
+    opening_balance: 0.00
+    bank_details:
+      bsb: "062000"
+      account_number: "987654321"
+    subaccounts:
+      - name: Extravagance
+        target: 5000.00
+      - name: Emergency
+        target: 10000.00
+
+  anz_flex_saver:
+    name: ANZ Plus - Flex Saver
+    type: asset
+    sub_type: bank_savings
+    owner: james_smith
+    institution: anz
+    opening_date: 2025-08-01
+    opening_balance: 0.00
+    bank_details:
+      bsb: "062000"
+      account_number: "456789012"
+
+  # Equities
+  equities:
+    name: Equity Investments
+    type: asset
+    sub_type: investment
+    owner: james_smith
+    institution: stake
+    opening_date: 2026-01-01
+    opening_balance: 0.00
+    subaccounts:
+      - name: Cash
+        opening_balance: 0.00
+
+  # Crypto
+  crypto:
+    name: Crypto Wallet
+    type: asset
+    sub_type: investment
+    owner: james_smith
+    institution: exodus
+    opening_date: 2026-01-01
+    opening_balance: 0.00
+    subaccounts:
+      - name: Cash
+        opening_balance: 0.00
+
+  # Superannuation
+  superannuation:
+    name: UniSuper
+    type: asset
+    sub_type: investment
+    owner: james_smith
+    institution: unisuper
+    opening_date: 2026-01-01
+    opening_balance: 0.00
+
+  # Real Estate
+  real_estate:
+    name: Real Estate
+    type: asset
+    sub_type: real_estate
+    owner: james_smith
+    opening_date: 2026-01-01
+    opening_balance: 0.00
+
+
+# %% 2. Liabilities ------------------------------------------------------------------------------------------
+liabilities:
+  student_loan:
+    name: HECS-HELP
+    sub_type: student_loan
+    owner: james_smith
+    institution: ato
+    opening_balance: 0.00
+    opening_date: 2020-01-01
+    notes: University HECS debt
+
+  personal_loan:
+    name: Personal Loan
+    sub_type: personal_loan
+    owner: james_smith
+    opening_balance: 0.00
+    opening_date: 2023-05-01
+    notes: Personal loan
+
+
+# %% 3. Equity -----------------------------------------------------------------------------------------------
+equity:
+  capital:
+    name: capital
+    sub_type: capital
+    owner: james_smith
+    opening_balance: 0.00
+    opening_date: 2020-01-01
+
+
+  retained_earnings:
+    name: Retained Earnings
+    sub_type: retained_earnings
+    owner: james_smith
+    opening_balance: 0.00
+    opening_date: 2020-01-01
+

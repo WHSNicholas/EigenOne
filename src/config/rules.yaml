@@ -1,0 +1,5055 @@
+# -------------------------------------------------------------------------------------------------------------------- #
+#                                                   Personal Finance                                                   #
+#                                              Config - Enrichment Rules                                               #
+# -------------------------------------------------------------------------------------------------------------------- #
+
+# This file defines rules for automatically enriching raw transactions.
+# Rules are applied in order; first match wins.
+#
+# Pipeline:
+#   TransactionRaw (from PDF)  +  Rules (this file)  ->  Transaction (enriched)
+#
+# Rule Structure:
+#   - name: Human-readable rule name
+#     match:                          # Conditions (all must match)
+#       description_contains: "..."   # Case-insensitive substring match
+#       description_regex: "..."      # Regex pattern match
+#       amount_min: 0.00              # Minimum amount
+#       amount_max: 100.00            # Maximum amount
+#       direction: outflow            # inflow or outflow
+#       account: anz_everyday         # Account key
+#     enrich:                         # Fields to set
+#       type: expense                 # expense, income, transfer, refund, adjustment
+#       category: groceries           # See categories below
+#       counterparty: woolworths      # Entity key from entities.yaml
+#       tags: [food, weekly]          # Optional tags
+#       notes: "Weekly grocery shop"  # Optional notes
+#
+# Categories:
+#   Expenses:
+#     groceries, dining, transport, utilities, health, personal_care,
+#     entertainment, shopping, travel, education, charity, pets,
+#     home, insurance, subscriptions, fees, other_expense
+#   Income:
+#     salary, bonus, interest, dividends, rental, refund,
+#     gift_received, government, freelance, other_income
+#   Transfer:
+#     internal_transfer, external_transfer
+
+
+# %% 1. Rules ------------------------------------------------------------------------------------------------
+rules:
+
+  # ==================== Transfers ====================
+
+  # ==================== Savings Transfers (Commented for Manual Review) ====================
+  # These rules are commented out so transfers to savings accounts require manual tagging.
+  # To count toward your savings budget, manually tag transfers with one of:
+  #   - savings_emergency (Emergency Fund)
+  #   - savings_home (Home Deposit)
+  #   - savings_vacation (Vacation)
+  #   - savings_vehicle (Vehicle)
+  #   - savings_general (General Savings)
+  #   - investment (Investment contributions)
+  #
+  # Uncomment and set category if you want auto-tagging for specific accounts.
+
+#  - name: Transfer (Everyday -> Growth Saver)
+#    match:
+#      description_contains: "transfer to 062000-987654321"
+#      account_name: "ANZ Plus - Everyday"
+#    enrich:
+#      type: transfer
+#      category: savings_emergency
+#
+#  - name: Transfer (Everyday -> Flex Saver)
+#    match:
+#      description_contains: "transfer to 062000-456789012"
+#      account_name: "ANZ Plus - Everyday"
+#    enrich:
+#      type: transfer
+#      category: savings_emergency
+#
+#  - name: Transfer (Growth Saver <- Everyday)
+#    match:
+#      description_contains: "transfer from 062000-123456789"
+#      account_name: "ANZ Plus - Growth Saver"
+#    enrich:
+#      type: transfer
+#      category: savings_emergency
+#
+#  - name: Transfer (Flex Saver <- Everyday)
+#    match:
+#      description_contains: "transfer from 062000-123456789"
+#      account_name: "ANZ Plus - Flex Saver"
+#    enrich:
+#      type: transfer
+#      category: savings_emergency
+
+  # ==================== Other Transfers (Active) ====================
+
+  - name: Transfer (Growth Saver -> Everyday)
+    match:
+      description_contains: "transfer to 062000-123456789"
+      account_name: "ANZ Plus - Growth Saver"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer (Flex Saver -> Everyday)
+    match:
+      description_contains: "transfer to 062000-123456789"
+      account_name: "ANZ Plus - Flex Saver"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer (Everyday <- Growth Saver)
+    match:
+      description_contains: "transfer from 062000-987654321"
+      account_name: "ANZ Plus - Everyday"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer (Everyday <- Flex Saver)
+    match:
+      description_contains: "transfer from 062000-456789012"
+      account_name: "ANZ Plus - Everyday"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer (Growth Saver -> Flex Saver)
+    match:
+      description_contains: "transfer to 062000-456789012"
+      account_name: "ANZ Plus - Growth Saver"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer (Flex Saver <- Growth Saver)
+    match:
+      description_contains: "transfer from 062000-987654321"
+      account_name: "ANZ Plus - Flex Saver"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer (Flex Saver -> Growth Saver)
+    match:
+      description_contains: "transfer to 062000-987654321"
+      account_name: "ANZ Plus - Flex Saver"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer (Growth Saver <- Flex Saver)
+    match:
+      description_contains: "transfer from 062000-456789012"
+      account_name: "ANZ Plus - Growth Saver"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Transfer Within
+    match:
+      description_contains: "transfer within"
+      account_name: "ANZ Plus - Growth Saver"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: RoundUp
+    match:
+      description_contains: "round up"
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  # ==================== Income ====================
+
+  - name: Salary from Acme Education
+    match:
+      description_regex: "(?i).*(transfer from john a smith|payment from dr jane doe|transfer from robert chen|payment from robert chen|transfer from michael brown|payment from emily white|payment from david lee|payment from susan taylor|payment from ms amanda liu|payment from rachel green|payment from mary jones|payment from mr thomas hill|payment from claire watson|payment from mrs patricia brown|payment from mr william chen|payment from robert c|payment from wei l|payment from mrs margaret hall|payment from helen ng).*"
+      direction: inflow
+    enrich:
+      type: income
+      category: salary
+      counterparty: acme_education
+      tags: [eigen]
+
+  - name: Salary from Meridian Group
+    match:
+      description_regex: "payment from meridian group"
+      direction: inflow
+      amount_min: 500
+    enrich:
+      type: income
+      category: salary
+      counterparty: meridian_group
+      tags: [macquarie]
+
+  - name: Interest Income
+    match:
+      description_contains: "credit interest paid"
+      direction: inflow
+    enrich:
+      type: income
+      category: investment_return
+
+  - name: JobSeeker
+    match:
+      description_contains: "jobseeker"
+      direction: inflow
+    enrich:
+      type: income
+      category: salary
+      tags: [centrelink]
+
+  - name: Cash Deposit
+    match:
+      description_contains: "anz atm"
+      direction: inflow
+    enrich:
+      type: income
+
+#  - name: Legacy Transfers
+#    match:
+#      description_contains: "payment from mr james alexander smith"
+#      direction: inflow
+#    enrich:
+#      type: transfer
+#      category: internal_transfer
+
+#  - name: Legacy Transfers
+#    match:
+#      description_contains: "payment to mr james alexander smith"
+#      direction: outflow
+#    enrich:
+#      type: transfer
+#      category: internal_transfer
+
+#  - name: Unknown Payment
+#    match:
+#      description_regex: "transfer from smith p a"
+#      direction: inflow
+#    enrich:
+#      type: income
+#      manual: true
+
+
+  - name: Transfer to Parents
+    match:
+      description_contains: "payment to mrs jane doe"
+      direction: outflow
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  - name: Stake Sydney
+    match:
+      description_contains: "stake sydney"
+      direction: outflow
+    enrich:
+      type: transfer
+      category: investment
+      counterparty: stake_sydney
+
+  - name: "Returned Funds"
+    match:
+      description_contains: "funds returned"
+      direction: inflow
+    enrich:
+      type: transfer
+      category: internal_transfer
+      manual: true
+
+  - name: Refunds
+    match:
+      description_regex: "(uber|cfc church|visa debit deposit|david jones)"
+      direction: inflow
+    enrich:
+      type: income
+      category: cashback
+
+#  - name: Unknown Payment
+#    match:
+#      description_contains: "payment to"
+#      direction: outflow
+#    enrich:
+#      type: expense
+#      manual: true
+
+  - name: Cash Withdrawal
+    match:
+      description_contains: "anz atm"
+      direction: outflow
+    enrich:
+      type: transfer
+      category: internal_transfer
+
+  # ==================== Bless ====================
+
+  - name: Bless
+    match:
+      description_regex: "(cfc church|cfc sydney)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: bless
+      counterparty: cfc_sydney
+
+  - name: Bless
+    match:
+      description_contains: "haven sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: bless
+      counterparty: haven_sydney
+
+#  - name: Transfer to Sarah Johnson
+#    match:
+#      description_contains: "payment to sarah johnson"
+#      direction: outflow
+#    enrich:
+#      type: expense
+#      category: bless
+
+
+  # ==================== Groceries ====================
+
+  - name: Woolworths
+    match:
+      description_regex: "(ww metro|woolworths)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: woolworths
+
+  - name: Coles
+    match:
+      description_contains: "coles"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: coles
+
+  - name: ALDI
+    match:
+      description_contains: "aldi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: aldi
+
+  - name: Miracle Supermarket
+    match:
+      description_contains: "miracle supermarket"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: miracle_supermarket
+
+  - name: IGA
+    match:
+      description_regex: "(iga|heartland market)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: iga
+
+  - name: Martellis
+    match:
+      description_contains: "martellis"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: martellis
+
+  - name: Harris Farm Markets
+    match:
+      description_contains: "hfm"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: harris_farm
+
+  - name: Fresh Fruit Market
+    match:
+      description_contains: "fresh fruit market"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: fresh_fruit_market
+
+  - name: Beaumont Hill Bakery
+    match:
+      description_contains: "beaumont hill bakery"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: beaumont_hill_bakery
+
+  - name: Chemist Warehouse
+    match:
+      description_contains: "chemist warehouse"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: chemist_warehouse
+
+  - name: Haymarket Tobacconist
+    match:
+      description_contains: "haymarket tobacconist"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: haymarket_tobacconist
+
+  - name: Chop Butchery
+    match:
+      description_contains: "chop butchery"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: chop_butchery
+
+  - name: Georges Fine Meats
+    match:
+      description_contains: "georges fine meats"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: georges_fine_meats
+
+
+  - name: Central Store
+    match:
+      description_contains: "central store"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: central_store
+
+  - name: Supamart
+    match:
+      description_contains: "supamart"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: supamart
+
+  - name: Wine Orange
+    match:
+      description_contains: "wine orange"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: wine_orange
+
+  - name: Jervis Bay Meat
+    match:
+      description_contains: "jervisbaymeat"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: jervis_bay_meat
+
+  - name: Eden Road Wines
+    match:
+      description_regex: "(eden road|231pin)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: eden_road_wines
+
+  - name: Lake George Winery
+    match:
+      description_contains: "lake george winery"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: lake_george_winery
+
+  - name: Bluewave Seafood
+    match:
+      description_contains: "bluewave"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: bluewave_seafood
+
+  - name: Village Convenience
+    match:
+      description_contains: "village convenience"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: village_convenience
+
+  - name: AM Mart
+    match:
+      description_contains: "am mart"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: am_mart
+
+  - name: Freshworld
+    match:
+      description_contains: "freshworld"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: freshworld
+
+  - name: Ezymart
+    match:
+      description_contains: "ezymart"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: ezymart
+
+  - name: Dan Murphy's
+    match:
+      description_contains: "dan murphy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+      counterparty: dan_murphys
+
+
+  # ==================== Dining ====================
+
+  - name: Uber Eats
+    match:
+      description_regex: '(?i)\buber\s*\*?\s*eats\b'
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: uber
+
+  - name: McDonald's
+    match:
+      description_contains: "mcdonalds"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: mcdonalds
+      tags: [fast_food]
+
+  - name: KFC
+    match:
+      description_contains: "kfc"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: kfc
+      tags: [fast_food]
+
+  - name: Chatime
+    match:
+      description_regex: "(abhavi|chatime)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: chatime
+      tags: [bubble_tea]
+
+  - name: TwoPeck
+    match:
+      description_regex: "(yubo|two peck|frise|twopeck)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: two_peck
+      tags: [fast_food]
+
+  - name: Adanos
+    match:
+      description_contains: "adanos"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: adanos
+      tags: [fast_food]
+
+  - name: Burger Point
+    match:
+      description_contains: "burger point"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: burger_point
+      tags: [fast_food]
+
+  - name: Costis
+    match:
+      description_contains: "costis"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: costis
+
+  - name: Pennant Hills Seafood
+    match:
+      description_contains: "k island"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: pennant_hills_seafood
+
+  - name: Yogurberry
+    match:
+      description_contains: "yogurberry"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: yogurberry
+
+  - name: Yallah
+    match:
+      description_contains: "yallah"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: yallah
+
+  - name: Mary's
+    match:
+      description_contains: "marys"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: marys
+
+
+  - name: Makanai
+    match:
+      description_contains: "makanai"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: makanai
+
+  - name: Bonbons Bakery
+    match:
+      description_contains: "bonbons bakery"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: bonbons_bakery
+
+  - name: Lune Croissanterie
+    match:
+      description_contains: "lune croissanterie"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lune_croissanterie
+
+  - name: Rollers Bakehouse
+    match:
+      description_contains: "rollers bakehouse"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: rollers_bakehouse
+
+  - name: Sushiya
+    match:
+      description_contains: "sushiya"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushiya
+
+  - name: Eatclub Financial
+    match:
+      description_contains: "eatclub financial"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: eatclub_financial
+
+  - name: Ice Kirin Bar
+    match:
+      description_contains: "ice kirin bar"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ice_kirin_bar
+
+  - name: NO1 Malatang
+    match:
+      description_contains: "no1 malatang"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: no1_malatang
+
+  - name: Sushi Tabi
+    match:
+      description_contains: "sq *sushi tabi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushi_tabi
+
+  - name: The Dining & Co
+    match:
+      description_contains: "dining & co"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: dining_co
+
+
+  - name: Soul Dining
+    match:
+      description_contains: "sq *soul dining"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: soul_dining
+
+  - name: Dopa Donburi
+    match:
+      description_contains: "dopa donburi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: dopa_donburi
+
+  - name: Ground Enterprise
+    match:
+      description_contains: "ground enterprise"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ground_enterprise
+
+  - name: J and ZHL
+    match:
+      description_contains: "j and zhl"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: j_and_zhl
+
+  - name: Lezzette Trade
+    match:
+      description_contains: "lezzette"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lezzette_trade
+
+  - name: Grill'd
+    match:
+      description_contains: "grilld"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: grilld
+
+  - name: The Mayflower
+    match:
+      description_contains: "the mayflower"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: mayflower
+
+  - name: Harajuku Gyoza
+    match:
+      description_contains: "harajukugyoza"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: harajuku_gyoza
+
+  - name: Coffee Trad3rs
+    match:
+      description_contains: "coffee trad3rs"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: coffee_trad3rs
+      tags: [coffee]
+
+  - name: Subway
+    match:
+      description_contains: "subway"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: subway
+      tags: [fast_food]
+
+  - name: Shri
+    match:
+      description_contains: "shri"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: shri_family
+
+  - name: Yatai Ozeki
+    match:
+      description_regex: "(yatai ozeki|by.l ch)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: yatai_ozeki
+
+  - name: Messina
+    match:
+      description_contains: "messina"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: messina
+
+  - name: Yakiniku Kosu
+    match:
+      description_contains: "yakiniku kosu"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: yakiniku_kosu
+
+  - name: Hukuya
+    match:
+      description_contains: "hukuya"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: hukuya
+
+  - name: Pho Mai
+    match:
+      description_contains: "pho mai"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: pho_mai
+
+  - name: Jewel Restaurants
+    match:
+      description_contains: "jewel restaurants"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: jewel_restaurants
+
+  - name: Grounds Garden
+    match:
+      description_contains: "grounds garden"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: grounds_garden
+
+  - name: Gong Cha
+    match:
+      description_regex: "(gong cha|castle hill ta hs)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: gong_cha
+      tags: [bubble_tea]
+
+  - name: Sharetea
+    match:
+      description_contains: "sharetea"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sharetea
+      tags: [bubble_tea]
+
+  - name: Sushi Hub
+    match:
+      description_contains: "sushi hub"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushi_hub
+
+  - name: Vending Machine
+    match:
+      description_regex: "(cocacolaepp|vending)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  - name: Papparich
+    match:
+      description_contains: "lam corp"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: papparich
+
+  - name: Bubble Nini
+    match:
+      description_contains: "bubble nini"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: bubble_nini
+
+  - name: Ms Dumpling
+    match:
+      description_contains: "ms dumpling"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ms_dumpling
+
+  - name: Frangos
+    match:
+      description_contains: "frango"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: frango
+
+  - name: SixSevenEight
+    match:
+      description_contains: "tcsew"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sixseveneight
+
+  - name: Into Laksa
+    match:
+      description_contains: "into laksa"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: into_laksa
+
+  - name: The Tuckshop
+    match:
+      description_contains: "the tuckshop"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: the_tuckshop
+
+  - name: Hills K-BBQ
+    match:
+      description_contains: "hills k-bbq"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: hills_kbbq
+
+  - name: El Jannah
+    match:
+      description_regex: "(eljannah|el jannah)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: el_jannah
+
+  - name: Hungry Jacks
+    match:
+      description_contains: "hungry jacks"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: hungry_jacks
+      tags: [fast_food]
+
+  - name: Red Rooster
+    match:
+      description_contains: "red rooster"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: red_rooster
+      tags: [fast_food]
+
+  - name: Kaito
+    match:
+      description_contains: "kaito"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: kaito
+
+  - name: Liquorland
+    match:
+      description_contains: "liquorland"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: liquorland
+
+  - name: BWS
+    match:
+      description_contains: "bws"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: bws
+
+  - name: Zushi
+    match:
+      description_contains: "zushi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: zushi
+
+  - name: Ippudo
+    match:
+      description_contains: "ippudo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ippudo
+
+  - name: Ume Restaurant
+    match:
+      description_contains: "ume restaurant"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ume_restaurant
+
+  - name: Betty's Burgers
+    match:
+      description_contains: "bettys burgers"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: bettys_burgers
+
+  - name: The Governor Hotel
+    match:
+      description_contains: "the governor hotel"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: governor_hotel
+
+  - name: Restaurant Hubert
+    match:
+      description_contains: "restaurant hubert"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: restaurant_hubert
+
+  - name: Bar Totti's
+    match:
+      description_contains: "totti's"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: tottis
+
+  - name: Coco
+    match:
+      description_regex: "(coco|everstone)"
+      direction: outflow
+      amount_max: 100
+    enrich:
+      type: expense
+      category: dining
+      counterparty: coco
+      tags: [bubble_tea]
+
+  - name: Yo-Chi
+    match:
+      description_contains: "yo-chi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: yo_chi
+
+  - name: Pepper Lunch
+    match:
+      description_contains: "pepper lunch"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: pepper_lunch
+
+  - name: O Chicken
+    match:
+      description_contains: "o chicken"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: o_chicken
+
+  - name: Eat GRK
+    match:
+      description_regex: "(pafuxhbct|eat grk)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: eat_grk
+
+  - name: Wokafella BBQ
+    match:
+      description_contains: "wokafella"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: wokafella_bbq
+
+  - name: The Love Machine
+    match:
+      description_contains: "the love machine"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: love_machine
+
+  - name: Bistro Nido
+    match:
+      description_contains: "bistro nido"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: bistro_nido
+
+  - name: The Meat and Wine Co
+    match:
+      description_contains: "the meat and wine co"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: meat_wine_co
+
+  - name: 1919 Lanzhou Beef Noodle
+    match:
+      description_regex: "(emerald|1919 lanzhou)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lanzhou_beef
+
+  - name: Eat at Robs
+    match:
+      description_contains: "eat at robs"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: eat_at_robs
+
+  - name: 1915 Lanzhou Beef Noodles
+    match:
+      description_contains: "1915 lanzhou"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lanzhou_beef
+
+  - name: High-n-Dry
+    match:
+      description_contains: "high-n"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: high_n_dry
+
+  - name: Salt & Light Cafe
+    match:
+      description_contains: "salt & light cafe"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: salt_light_cafe
+
+  - name: Ezra Restaurant
+    match:
+      description_contains: "ezra restaurant"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ezra_restaurant
+
+  - name: Bistro Kai
+    match:
+      description_contains: "bistro kai"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: bistro_kai
+
+  - name: Iiko Mazesoba
+    match:
+      description_contains: "iiko mazesoba"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: iiko_mazesoba
+
+  - name: Butchers Buffet
+    match:
+      description_contains: "butchers buffet"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: butchers_buffet
+
+  - name: Newmarket Hotel
+    match:
+      description_contains: "newmarket hotel"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: newmarket_hotel
+
+  - name: Peter's Fish Market
+    match:
+      description_contains: "peter's fish market"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: peters_fish_market
+
+  - name: The Morrison
+    match:
+      description_contains: "the morrison"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: the_morrison
+
+  - name: Rising Sun Workshop
+    match:
+      description_contains: "rising sun workshop"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: rising_sun_workshop
+
+  - name: Stellini Pasta
+    match:
+      description_contains: "stellini pasta"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: stellini_pasta
+
+  - name: Atomic Press
+    match:
+      description_contains: "atomic press"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: atomic_press
+
+  - name: Designa
+    match:
+      description_contains: "designa"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: designa
+
+
+  - name: Platinum Food
+    match:
+      description_contains: "platinum food"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: platinum_food
+
+  - name: Ottimo House
+    match:
+      description_contains: "ottimo house"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ottimo_house
+
+  - name: Leaf Cafe
+    match:
+      description_regex: "(leaf cafe|sq \\*leaf cafe)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: leaf_cafe
+
+  - name: Super Chick
+    match:
+      description_contains: "super chick"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: super_chick
+
+  - name: Uliveto
+    match:
+      description_contains: "cpmz partners"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: uliveto
+
+
+  - name: The Burrow
+    match:
+      description_contains: "the burrow"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: the_burrow
+
+  - name: Ital St Kitchen
+    match:
+      description_contains: "ital st"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ital_st_kitchen
+
+  - name: Boost Juice
+    match:
+      description_regex: "(boost juice|boost castle)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: boost_juice
+
+  - name: Kisum Restaurant
+    match:
+      description_contains: "kisum"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: kisum_restaurant
+
+  - name: The Hardware Club
+    match:
+      description_contains: "hardware club"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: the_hardware_club
+
+  - name: 7 Apples
+    match:
+      description_contains: "7 apples"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: seven_apples
+
+  - name: ALH Group Me&U
+    match:
+      description_contains: "alhgroup"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: alhgroup_meu
+
+  - name: KTBBQ
+    match:
+      description_contains: "ktbbq"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ktbbq
+
+  - name: Coffee on Campus
+    match:
+      description_contains: "coffee on campus"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: coffee_on_campus
+
+  - name: Beysis
+    match:
+      description_contains: "beysis"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: beysis
+
+  - name: LYW Chatswood
+    match:
+      description_contains: "lyw chatswood"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lyw_chatswood
+
+  - name: Pappa Flock
+    match:
+      description_contains: "pappa flock"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: pappa_flock
+
+  - name: Sushi Culture
+    match:
+      description_contains: "sushi culture"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushi_culture
+
+  - name: Machi Machi
+    match:
+      description_contains: "machi machi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: machi_machi
+      tags: [bubble_tea]
+
+  - name: John Belvedere
+    match:
+      description_contains: "john belvedere"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: john_belvedere
+
+  - name: Belles Hot Chicken
+    match:
+      description_contains: "belles"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: belles
+
+  - name: Sushi Roll
+    match:
+      description_contains: "sushi roll"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushi_roll
+
+  - name: Cali Press
+    match:
+      description_contains: "cali press"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: cali_press
+
+  - name: Gami Chicken
+    match:
+      description_contains: "gami"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: gami_chicken
+
+  - name: Homage Coffee
+    match:
+      description_contains: "homage"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: homage_coffee
+
+  - name: The Caterpillar Club
+    match:
+      description_contains: "caterpillar club"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: the_caterpillar_club
+
+  - name: Lifegrain
+    match:
+      description_contains: "lifegrain"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lifegrain
+
+  - name: Restaurant Orange
+    match:
+      description_contains: "restaurant orange"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: restaurant_orange
+
+  - name: Carl's Jr
+    match:
+      description_contains: "carls junior"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: carls_jr
+
+  - name: Borrodell Estate
+    match:
+      description_contains: "borrodell"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: borrodell_estate
+
+  - name: Larder Home
+    match:
+      description_contains: "larder home"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: larder_home
+
+  - name: Oil and Herb
+    match:
+      description_contains: "oil and herb"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: oil_and_herb
+
+  - name: Whale Tea
+    match:
+      description_contains: "whale tea"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: whale_tea
+
+  - name: 3 Weeds Rozelle
+    match:
+      description_contains: "3 weeds"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: three_weeds
+
+  - name: Chaco Ramen
+    match:
+      description_contains: "chaco ramen"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: chaco_ramen
+
+  - name: Volcanos
+    match:
+      description_contains: "volcanos"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: volcanos
+
+  - name: Rivareno Gelato
+    match:
+      description_contains: "rivareno"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: rivareno_gelato
+
+  - name: Icy Spicy
+    match:
+      description_contains: "rshp trust"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: icy_spicy
+
+  - name: Delise
+    match:
+      description_contains: "autumn investments"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: delise
+
+
+  - name: Archie Rose
+    match:
+      description_contains: "archie rose"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: archie_rose
+
+  - name: Da Mario
+    match:
+      description_contains: "da mario"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: da_mario
+
+  - name: Chef's Gallery
+    match:
+      description_contains: "chefs gallery"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: chefs_gallery
+
+  - name: Potato Corner
+    match:
+      description_contains: "potato corner"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: potato_corner
+
+  - name: The Beige Brewers
+    match:
+      description_contains: "beige brewers"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: the_beige_brewers
+
+  - name: Lumi Dining
+    match:
+      description_contains: "lumidining"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lumi_dining
+
+  - name: World Famous Fish
+    match:
+      description_contains: "world famous fish"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: world_famous_fish
+
+  - name: Smoking Gringos
+    match:
+      description_contains: "smoking gringos"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: smoking_gringos
+
+  - name: Mappen
+    match:
+      description_contains: "mappen"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: mappen
+
+  - name: Joe's North Rocks
+    match:
+      description_contains: "joes north rocks"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: joes_north_rocks
+
+  - name: Jean's Chilli Chicken
+    match:
+      description_contains: "jeans chilli"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: jeans_chilli_chicken
+
+  - name: Gradueat
+    match:
+      description_contains: "gradueat"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: gradueat
+
+  - name: Hashi Sushi
+    match:
+      description_contains: "hashi sushi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: hashi_sushi
+
+  - name: Kuali
+    match:
+      description_contains: "kuali"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: kuali
+
+  - name: Pattisons
+    match:
+      description_contains: "pattisons"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: pattisons
+
+  - name: Toei
+    match:
+      description_contains: "toei"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: toei
+
+  - name: Haru Sushi
+    match:
+      description_contains: "haru healthy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: haru_sushi
+
+  - name: Superb Sunny
+    match:
+      description_contains: "superb sunny"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: superb_sunny
+
+  - name: Lokal Wine
+    match:
+      description_contains: "lokal wine"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: lokal_wine
+
+  - name: JR Mochi
+    match:
+      description_contains: "jr mochi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: jr_mochi
+
+  - name: Max Joy
+    match:
+      description_contains: "max joy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: max_joy
+
+  - name: Sushi Roll UNSW
+    match:
+      description_contains: "sushiroll unsw"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushiroll_unsw
+
+  - name: Fishbowl
+    match:
+      description_regex: "(fishbowl|sq \\*fishbowl)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: fishbowl
+
+  - name: Genzo
+    match:
+      description_contains: "genzo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: genzo
+
+  - name: Opera Bar
+    match:
+      description_contains: "opera bar"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: opera_bar
+
+  - name: Arctic White
+    match:
+      description_contains: "arctic white"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: arctic_white
+
+  - name: Vege for Love
+    match:
+      description_contains: "vege for love"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: vege_for_love
+
+  - name: Biryani Indian
+    match:
+      description_contains: "biryani indian"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: biryani_indian
+
+  - name: L and J Food
+    match:
+      description_contains: "l and j food"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: l_and_j_food
+
+  - name: Royal Hotel Bondi
+    match:
+      description_contains: "royal hotel bondi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: royal_hotel_bondi
+
+  - name: Phuoc An
+    match:
+      description_contains: "phuoc an"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: phuoc_an
+
+  - name: Headlands Coffee
+    match:
+      description_contains: "headlands coffee"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: headlands_coffee
+
+  - name: Milkwood Bakery
+    match:
+      description_contains: "milkwood"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: milkwood_bakery
+
+  - name: The Original Lolly
+    match:
+      description_contains: "original loll"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: original_lolly
+
+  - name: Earnest Arthur
+    match:
+      description_contains: "earnest arthur"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: earnest_arthur
+
+  - name: Sushi Love
+    match:
+      description_contains: "sushi love"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushi_love
+
+  - name: Broadwater Oysters
+    match:
+      description_contains: "broadwater oysters"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: broadwater_oysters
+
+  - name: QT Sydney
+    match:
+      description_contains: "qt sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: qt_sydney
+
+  - name: Pado Poke
+    match:
+      description_contains: "pado poke"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: pado_poke
+
+  - name: Sushi Train
+    match:
+      description_contains: "sushi train"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushi_train
+
+  - name: Prospect Hotel
+    match:
+      description_contains: "prospect hotel"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: prospect_hotel
+
+  - name: Sushi Naya
+    match:
+      description_contains: "sushi naya"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: sushi_naya
+
+  - name: Arthur Restaurant
+    match:
+      description_contains: "ls arthur"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: arthur_restaurant
+
+  - name: JBAE Holdings
+    match:
+      description_contains: "jbae holdings"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: jbae_holdings
+
+  - name: TS Ordering
+    match:
+      description_contains: "ts ordering"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ts_ordering
+
+  - name: Anita Gelato
+    match:
+      description_contains: "anita gelato"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: anita_gelato
+
+  - name: FG Martin Place
+    match:
+      description_contains: "fg martin place"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: fg_martin_place
+
+  - name: Mikazuki
+    match:
+      description_contains: "mikazuki"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: mikazuki
+
+  - name: Loven Craft
+    match:
+      description_contains: "loven craft"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: loven_craft
+
+  - name: Christie's Seafood
+    match:
+      description_contains: "christies seafood"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: christies_seafood
+
+  - name: Gur13
+    match:
+      description_contains: "gur13"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: gur13
+
+  - name: Universal Darling
+    match:
+      description_contains: "universal darling"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: universal_darling
+
+  - name: 13 Broad
+    match:
+      description_contains: "13broad"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: 13_broad
+
+
+  - name: Petersham Charcoal
+    match:
+      description_contains: "petersham charcoal"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: petersham_charcoal
+
+  - name: Maybe Sammy
+    match:
+      description_contains: "maybe sammy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: maybe_sammy
+
+  - name: Kov K Food
+    match:
+      description_contains: "kov k food"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: kov_k_food
+
+  - name: Boss Mexican
+    match:
+      description_contains: "boss mexican"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: boss_mexican
+
+  - name: Soban by Joseon
+    match:
+      description_contains: "soban"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: soban_joseon
+
+  - name: Otoro
+    match:
+      description_contains: "otoro"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: otoro
+
+  - name: Goose Goose Bakery
+    match:
+      description_contains: "goose goose"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: goose_goose
+
+  - name: Westwood Pizza
+    match:
+      description_contains: "westwood pizza"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: westwood_pizza
+
+  - name: Ume Burger
+    match:
+      description_contains: "ume burger"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: ume_burger
+
+  - name: Toby's Estate
+    match:
+      description_contains: "toby's estate"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: tobys_estate
+
+  - name: Thicc Cookies
+    match:
+      description_contains: "thicc cookies"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: thicc_cookies
+
+  - name: Hello Lemonade
+    match:
+      description_contains: "hello lemonade"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: hello_lemonade
+
+  - name: Concrete Jungle
+    match:
+      description_contains: "concrete jungle"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: concrete_jungle
+
+  - name: Gloria Jeans
+    match:
+      description_contains: "ifield group"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: gloria_jeans
+
+  - name: Broadway Trading
+    match:
+      description_contains: "broadway trading"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: broadway_trading
+
+  - name: Camp Cove Kiosk
+    match:
+      description_contains: "camp cove"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: camp_cove_kiosk
+
+  - name: Edomae Sushi
+    match:
+      description_contains: "edomae sushi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: edomae_sushi
+
+  - name: Mensho Tokyo
+    match:
+      description_contains: "mensho tokyo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: mensho_tokyo
+
+  - name: HeyHey
+    match:
+      description_contains: "heyhey"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: heyhey
+
+  - name: Kurumac
+    match:
+      description_contains: "kurumac"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: kurumac
+
+  - name: GS 789
+    match:
+      description_contains: "gs 789"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: gs_789
+
+  - name: Nando's
+    match:
+      description_contains: "nandos"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: nandos
+
+  - name: Gozleme King
+    match:
+      description_contains: "gozleme king"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: gozleme_king
+
+  - name: Prefecture
+    match:
+      description_regex: "(p48|prefecture)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: prefecture
+
+  - name: An Viet
+    match:
+      description_contains: "an viet"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: an_viet
+
+  - name: The Parlour Room
+    match:
+      description_contains: "parlour room"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: the_parlour_room
+
+  - name: La Belle Miette
+    match:
+      description_contains: "la belle miette"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: la_belle_miette
+
+  - name: Tamon Sushi
+    match:
+      description_contains: "tamon sushi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: tamon_sushi
+
+  - name: Hawkesbury Oysters
+    match:
+      description_contains: "hawkesbury river"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: hawkesbury_oysters
+
+  - name: Franquette Creperie
+    match:
+      description_contains: "franquette"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: franquette_creperie
+
+  - name: Vapiano
+    match:
+      description_contains: "vapiano"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: vapiano
+
+  - name: J&S Fine Coffee
+    match:
+      description_contains: "j&s fine coffee"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: js_fine_coffee
+
+  - name: Coffee by Dave
+    match:
+      description_contains: "coffee by dave"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: coffee_by_dave
+
+  - name: Water Spaniel
+    match:
+      description_contains: "water spaniel"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: water_spaniel
+
+  - name: Maeda
+    match:
+      description_contains: "maeda"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: maeda
+
+  - name: Jiang's Yunnan
+    match:
+      description_contains: "jiangs yunnan"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: jiangs_yunnan
+
+  - name: Kuon Omakase
+    match:
+      description_contains: "kuon omakase"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: kuon_omakase
+
+  - name: Hey Chinatown
+    match:
+      description_contains: "hey chinatown"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: hey_chinatown
+
+  - name: Winlada
+    match:
+      description_contains: "winlada"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: winlada
+
+  - name: Beijing Impression
+    match:
+      description_contains: "beijing impression"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: beijing_impression
+
+  - name: Bill's Bondi
+    match:
+      description_contains: "bills bondi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: bills_bondi
+
+  - name: MPR Pork Rolls
+    match:
+      description_contains: "mpr pork"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: mpr_pork_rolls
+
+  - name: Flipp Carmel
+    match:
+      description_contains: "flipp carmel"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: flipp_carmel
+
+  - name: Red Galangal
+    match:
+      description_contains: "red galangal"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: red_galangal
+
+  - name: Aussie Sisters Catering
+    match:
+      description_contains: "aussie sisters"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+      counterparty: aussie_sisters
+
+
+  # ==================== Books & Learning Platforms ====================
+
+  - name: Booktopia
+    match:
+      description_contains: "booktopia"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: booktopia
+
+  - name: Koorong Books
+    match:
+      description_contains: "koorong"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: koorong_books
+
+  - name: Kindle
+    match:
+      description_contains: "kindle"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: kindle
+
+  # ==================== Productivity Tools ====================
+
+  - name: Course Hero
+    match:
+      description_contains: "coursehero"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: coursehero
+
+  - name: Chegg
+    match:
+      description_contains: "chegg"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: chegg
+
+  - name: TradingInterview
+    match:
+      description_contains: "tradingint"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: tradingint
+
+  - name: Udemy
+    match:
+      description_contains: "udemy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: udemy
+
+  - name: Tradermath
+    match:
+      description_contains: "tradermath"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: tradermath
+
+  - name: Wall Street Quants
+    match:
+      description_contains: "wallstreetquants"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: wallstreet_quants
+
+  - name: Overleaf
+    match:
+      description_contains: "overleaf"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: overleaf
+
+  - name: Grammarly
+    match:
+      description_contains: "grammarly"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: grammarly
+
+  - name: LinkedIn Premium
+    match:
+      description_regex: "(linkedinpre|linkedin pre)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: linkedin
+
+  - name: Financial Times
+    match:
+      description_contains: "financial times"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: financial_times
+
+  # ==================== Entertainment Subscriptions ====================
+
+  - name: The Daily Wire
+    match:
+      description_contains: "the daily wire"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: the_daily_wire
+
+  - name: Audible
+    match:
+      description_contains: "audible"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: audible
+
+  # ==================== Events & Activities ====================
+
+  - name: UNSW Tickets
+    match:
+      description_contains: "tickets*unsw"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: unsw_tickets
+
+  - name: Activate UTS
+    match:
+      description_contains: "activateuts"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: activate_uts
+
+
+  # ==================== Transport ====================
+
+  - name: 7-Eleven (Fuel)
+    match:
+      description_regex: "(7-eleven|7 eleven)"
+      direction: outflow
+      amount_min: 30
+    enrich:
+      type: expense
+      category: transport
+      tags: [fuel]
+      counterparty: seven_eleven
+
+  - name: 7-Eleven (Snacks)
+    match:
+      description_contains: "7-eleven"
+      direction: outflow
+      amount_max: 30
+    enrich:
+      type: expense
+      category: groceries
+      tags: [convenience]
+
+  - name: Ampol (Fuel)
+    match:
+      description_contains: "ampol"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: ampol
+      tags: [fuel]
+
+  - name: First Parking
+    match:
+      description_contains: "first parking"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: first_parking
+      tags: [parking]
+
+  - name: Wilson Parking
+    match:
+      description_regex: "(wilson|wilson parking)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: wilson
+      tags: [parking]
+
+  - name: Lane Cove Council
+    match:
+      description_contains: "lane cove council"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: lane_cove_council
+      tags: [parking]
+
+  - name: Transport NSW
+    match:
+      description_contains: "transportfornsw"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: transport_nsw
+      tags: [public_transport]
+
+  - name: Inner West Council
+    match:
+      description_contains: "inner west council"
+      direction: outflow
+    enrich:
+      type: expense
+      category: parking
+      counterparty: inner_west_council
+
+  - name: Parking
+    match:
+      description_contains: "cityofsydney parking"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: city_of_sydney
+      tags: [parking]
+
+  - name: Uber Ride
+    match:
+      description_contains: "uber *trip"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: uber
+      tags: [rideshare]
+
+  - name: Point Parking
+    match:
+      description_contains: "point parking"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: point_parking
+      tags: [parking]
+
+  - name: WSU Parking
+    match:
+      description_contains: "wsu parking"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: wsu_parking
+      tags: [parking]
+
+  - name: Kings Cross CP
+    match:
+      description_contains: "kings cross cp"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: kings_cross_cp
+      tags: [parking]
+
+  - name: Cellopark
+    match:
+      description_contains: "cellopark"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: cellopark
+      tags: [parking]
+
+  - name: Absolute Automotive
+    match:
+      description_contains: "absolute automotive"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: absolute_automotive
+
+  - name: Northern Beaches Council
+    match:
+      description_contains: "northern beaches counc"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: northern_beaches_council
+      tags: [parking]
+
+  - name: Mosman Municipal Council
+    match:
+      description_contains: "mosman municapl"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: mosman_council
+      tags: [parking]
+
+  - name: Waverley Council
+    match:
+      description_contains: "waverley council"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: waverley_council
+      tags: [parking]
+
+  - name: Eat Street Parking
+    match:
+      description_contains: "eat street parramatta"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      tags: [ parking ]
+
+  - name: BP Petrol
+    match:
+      description_regex: "(bp charge|bp express|bp dural)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: bp
+
+  - name: Sydney Airport Parking
+    match:
+      description_contains: "syd aprt"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: sydney_airport_parking
+
+  - name: NBC Parking
+    match:
+      description_contains: "nbc-pay"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+      counterparty: nbc_parking
+
+  - name: Mazda Service
+    match:
+      description_contains: "amg headquarters"
+      direction: outflow
+    enrich:
+      type: expense
+      category: transport
+
+  # ==================== Leisure ====================
+
+  - name: Ticketek
+    match:
+      description_contains: "ticketek"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      tags: [events]
+      counterparty: ticketek
+
+  - name: Event Cinemas
+    match:
+      description_regex: "(event cinemas|event macquarie|event)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      tags: [movies]
+      counterparty: event_cinemas
+
+  - name: Imax Sydney
+    match:
+      description_contains: "imax"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      tags: [movies]
+      counterparty: event_cinemas
+
+  - name: SOH Theatre Bars
+    match:
+      description_contains: "soh theatre bars"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: soh_theatre_bars
+
+  - name: Sydney Opera House
+    match:
+      description_contains: "sydney opera house"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: sydney_opera_house
+
+  - name: Enmore Theatre
+    match:
+      description_contains: "enmore theatre"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: enmore_theatre
+
+  - name: The Entertainment Quarter
+    match:
+      description_contains: "the entertainment quarter"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: entertainment_quarter
+
+  - name: Smart Events
+    match:
+      description_contains: "smart events"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: smart_events
+
+  - name: SOPA Booking
+    match:
+      description_contains: "sopa online"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: sopa_booking
+
+  - name: Ferve Cinema
+    match:
+      description_contains: "ferve golden"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: ferve_cinema
+
+
+  # ==================== Shopping ====================
+
+  - name: Myer
+    match:
+      description_contains: "myer"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      tags: [department_store]
+
+  - name: Apple
+    match:
+      description_contains: "apple.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      tags: [electronics]
+
+  - name: Rhodes Piano
+    match:
+      description_contains: "rhodespiano"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: rhodes_piano
+
+  - name: Uniqlo
+    match:
+      description_contains: "uniqlo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: uniqlo
+
+  - name: Readings
+    match:
+      description_contains: "readings melbourne"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: readings
+
+  - name: Mejuri
+    match:
+      description_contains: "mejuri"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: mejuri
+      tags: [jewellery]
+
+  - name: Moss Piglets
+    match:
+      description_contains: "moss piglets"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: moss_piglets
+
+  - name: Etsy
+    match:
+      description_contains: "etsy.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: etsy
+
+  - name: SP Floraly Flowers
+    match:
+      description_contains: "sp floraly"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: sp_floraly_flowers
+      tags: [flowers]
+
+  - name: Feeling Sex
+    match:
+      description_contains: "feelingsex"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: feelingsex
+
+  - name: Amazon Marketplace
+    match:
+      description_regex: "(amazon au|amazon marketplace)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: amazon
+
+  - name: Flower Power
+    match:
+      description_contains: "flower power"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+
+  - name: Sleeping Duck
+    match:
+      description_contains: "sleeping duck"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: sleeping_duck
+
+  - name: Bunnings
+    match:
+      description_contains: "bunnings"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: bunnings
+
+  - name: Beacon Lighting
+    match:
+      description_contains: "beacon lighting"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: beacon_lighting
+
+  - name: Freedom Furniture
+    match:
+      description_contains: "freedom furniture"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: freedom_furniture
+
+  - name: Poliform
+    match:
+      description_contains: "poliform"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: poliform
+
+  - name: Bradnams
+    match:
+      description_contains: "bradnams"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: bradnams
+
+  - name: Mecca
+    match:
+      description_contains: "mecca"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: mecca
+
+  - name: David Jones
+    match:
+      description_contains: "david jones"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: david_jones
+
+  - name: Officeworks
+    match:
+      description_contains: "officeworks"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: officeworks
+
+  - name: Bonds
+    match:
+      description_contains: "bonds"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: bonds
+
+  - name: Sheridan
+    match:
+      description_contains: "sheridan"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: sheridan
+
+  - name: Suitsupply
+    match:
+      description_contains: "suitsupply"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: suitsupply
+
+  - name: Assembly Label
+    match:
+      description_contains: "assembly label"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: assembly_label
+
+  - name: Native Instruments
+    match:
+      description_contains: "native instruments"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: native_instruments
+
+  - name: Shenzhen Audio
+    match:
+      description_contains: "shenzhenaudio"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: shenzhen_audio
+
+  - name: Grovemade
+    match:
+      description_contains: "grovemade"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: grovemade
+
+  - name: Heinemann
+    match:
+      description_contains: "heinemann"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: heinemann
+
+  - name: Keychron
+    match:
+      description_contains: "keychron"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: keychron
+
+  - name: Osume
+    match:
+      description_contains: "osume"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: osume
+
+  - name: Robert Gordon
+    match:
+      description_contains: "robert gordon"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: robert_gordon
+
+  - name: Good Games
+    match:
+      description_contains: "goodgames"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: good_games
+
+  - name: Daily Blooms
+    match:
+      description_contains: "daily blooms"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: daily_blooms
+
+  - name: Blanc 27 Floral Design
+    match:
+      description_contains: "blanc 27"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: blanc_27_floral
+
+  - name: Field and Potter
+    match:
+      description_contains: "field and potter"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: field_potter
+
+  - name: Len Wallis Audio
+    match:
+      description_contains: "len wallis audio"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: len_wallis_audio
+
+  - name: Intimina
+    match:
+      description_contains: "intimina"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: intimina
+
+  - name: Reds
+    match:
+      description_contains: "reds"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: reds
+
+  - name: eBay
+    match:
+      description_contains: "ebay"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: ebay
+
+  - name: Squarespace
+    match:
+      description_contains: "squarespace"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: squarespace
+
+  - name: ConvergeAU
+    match:
+      description_contains: "convergeau"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: convergeau
+
+  - name: PayPal
+    match:
+      description_contains: "paypal"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: paypal
+
+
+  - name: JSN Retail
+    match:
+      description_contains: "jsn retail"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: jsn_retail
+
+  - name: Audiophile Shop
+    match:
+      description_contains: "audiophile shop"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: audiophile_shop
+
+  - name: Royal Design Group
+    match:
+      description_contains: "royal design"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: royal_design_group
+
+  - name: Alquemie
+    match:
+      description_contains: "alquemie"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: alquemie
+
+  - name: Who is Elijah
+    match:
+      description_contains: "who is elijah"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: who_is_elijah
+
+  - name: Muji
+    match:
+      description_contains: "muji"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: muji
+
+  - name: Kitchen Warehouse
+    match:
+      description_contains: "kitchen warehouse"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: kitchen_warehouse
+
+  - name: CR QVB
+    match:
+      description_contains: "cr qvb"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: cr_qvb
+
+  - name: CK Underwear
+    match:
+      description_contains: "ck underwear"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: ck_underwear
+
+  - name: Interdyn
+    match:
+      description_contains: "interdyn"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: interdyn
+
+  - name: DJ City
+    match:
+      description_contains: "d j city"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: dj_city
+
+  - name: Digital River
+    match:
+      description_contains: "digital river"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: digital_river
+
+  - name: Lutroo
+    match:
+      description_contains: "lutroo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: lutroo
+
+  - name: Petals & Leaves
+    match:
+      description_contains: "petals & leaves"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: petals_leaves
+
+  - name: Continent Supply
+    match:
+      description_contains: "continent supply"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: continent_supply
+
+  - name: JB Hi-Fi
+    match:
+      description_contains: "jb hi fi"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: jb_hifi
+
+  - name: Apple
+    match:
+      description_regex: "(apple r344|apple online)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: apple
+
+  - name: Iguana Sell
+    match:
+      description_contains: "iguana sell"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: iguana_sell
+
+  - name: Selby Acoustics
+    match:
+      description_contains: "selby"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: selby_acoustics
+
+  - name: Osawa Enterprises
+    match:
+      description_contains: "osawa"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: osawa_enterprises
+
+  - name: Fig n Bloom
+    match:
+      description_contains: "fig n bloom"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: fig_n_bloom
+
+  - name: Kmart
+    match:
+      description_contains: "kmart"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: kmart
+
+  - name: Frank Green
+    match:
+      description_contains: "frank green"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: frank_green
+
+  - name: General Pants
+    match:
+      description_contains: "general pants"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: general_pants
+
+  - name: Shopify Fydoo
+    match:
+      description_contains: "fydoo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: shopify_fydoo
+
+  - name: Maison de Sabre
+    match:
+      description_contains: "maison de sabre"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: maison_de_sabre
+
+  - name: The Max Stand
+    match:
+      description_contains: "the max stand"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: the_max_stand
+
+  - name: Milligram
+    match:
+      description_contains: "milligram"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: milligram
+
+  - name: Godiva
+    match:
+      description_contains: "godiva"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: godiva
+
+  - name: Green Toad Ski Shop
+    match:
+      description_contains: "green toad"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: green_toad
+
+  - name: Paddy Pallin
+    match:
+      description_contains: "paddy pallin"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: paddy_pallin
+
+  - name: Kathmandu
+    match:
+      description_contains: "kathmandu"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: kathmandu
+
+  - name: The North Face
+    match:
+      description_contains: "tnf sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: the_north_face
+
+  - name: TT Gallery
+    match:
+      description_contains: "tt gallery"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: tt_gallery
+
+  - name: TG Flower Growers
+    match:
+      description_contains: "flower growers"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: flower_growers
+
+  - name: Django Co
+    match:
+      description_contains: "django co"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: django_co
+
+  - name: Incu
+    match:
+      description_contains: "incu"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: incu
+
+  - name: Strapify
+    match:
+      description_contains: "strapify"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: strapify
+
+  - name: Flowers for Everyone
+    match:
+      description_contains: "flowers for everyone"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: flowers_for_everyone
+
+  - name: Floraly Flowers
+    match:
+      description_contains: "floraly"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+      counterparty: floraly_flowers
+
+
+
+
+
+  # ==================== Health & Fitness ====================
+
+  - name: Gym Membership
+    match:
+      description_regex: "(anytime fitness|oneplaygr|nex level|anytime)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      tags: [fitness]
+
+  - name: Hair Salon
+    match:
+      description_contains: "be mine hair salon"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      tags: [grooming]
+
+  - name: Optometrist
+    match:
+      description_contains: "oscar wylee"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      tags: [optical]
+
+  - name: Oz Hair & Beauty
+    match:
+      description_contains: "oz hair"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: oz_hair_beauty
+
+  - name: Yippen Nails
+    match:
+      description_contains: "yippen"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: yippen_nails
+
+  - name: Dr Peter Palesy
+    match:
+      description_contains: "dr peter palesy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: dr_peter_palesy
+
+  - name: PBS Eastwood Pharmacy
+    match:
+      description_contains: "pbs eastwood"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: pbs_eastwood
+
+  - name: Kellyville Medical Centre
+    match:
+      description_contains: "kellyville medical"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: kellyville_medical
+
+  - name: Transparent Labs
+    match:
+      description_contains: "transparent labs"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: transparent_labs
+
+  - name: Optimal Pharmacy
+    match:
+      description_contains: "optimal pharmacy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: optimal_pharmacy
+
+  - name: Friendly Pharmacy
+    match:
+      description_contains: "friendly pharmacy"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: friendly_pharmacy
+
+  - name: The Relationship Room
+    match:
+      description_contains: "relationship room"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+      counterparty: the_relationship_room
+
+
+  # ==================== Pet ====================
+
+  - name: Lyka Pet Food
+    match:
+      description_contains: "lyka"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      tags: [dog_food]
+      counterparty: lyka
+
+  - name: Fetch
+    match:
+      description_contains: "fetchpet"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      tags: [insurance]
+
+  - name: Rouse Hill Family Vets
+    match:
+      description_contains: "rouse hill family vets"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      tags: [vet]
+
+  - name: Pet Circle
+    match:
+      description_contains: "pet circle"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: pet_circle
+
+  - name: Petbarn
+    match:
+      description_contains: "petbarn"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: petbarn
+
+  - name: Ollie James
+    match:
+      description_contains: "ollie james"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: ollie_james
+
+  - name: Furbo Pet Camera
+    match:
+      description_contains: "furbo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: furbo
+
+  - name: Aussie Paws
+    match:
+      description_contains: "aussie paws"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: aussie_paws
+
+  - name: Native Collars
+    match:
+      description_contains: "native collars"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: native_collars
+
+  - name: Paw Stars
+    match:
+      description_contains: "paw stars"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: paw_stars
+
+  - name: Urban Petz
+    match:
+      description_contains: "urban petz"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: urban_petz
+
+  - name: Oz Grooming
+    match:
+      description_contains: "oz grooming"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: oz_grooming
+
+  - name: Pet Network
+    match:
+      description_contains: "petnetwork"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: petnetwork
+
+  - name: DOOG Dog Owners
+    match:
+      description_contains: "doog"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+      counterparty: doog
+
+  # ==================== Utilities ====================
+  - name: Amazon Prime
+    match:
+      description_regex: "(amzn|prime video|primevideo)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: amazon
+
+  - name: Binge
+    match:
+      description_contains: "hubbl"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: binge
+
+  - name: OpenAI
+    match:
+      description_contains: "openai"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: openai
+
+  - name: Zoom
+    match:
+      description_contains: "zoom"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: zoom
+
+  - name: Spotify
+    match:
+      description_contains: "spotify"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: spotify
+
+  - name: Paramount
+    match:
+      description_contains: "paramount"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: paramount
+
+  - name: Sam Beckman
+    match:
+      description_contains: "sam beckman"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+
+  - name: Youtube
+    match:
+      description_contains: "youtube"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: meta
+
+  - name: Claude.ai
+    match:
+      description_contains: "claude.ai"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: claude_ai
+
+  - name: NordVPN
+    match:
+      description_contains: "nordvpn"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: nordvpn
+
+  - name: ZeroGPT
+    match:
+      description_contains: "zerogpt"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: zerogpt
+
+  - name: Echst.net
+    match:
+      description_contains: "echst.net"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: echst_net
+
+  - name: Coding Jesus
+    match:
+      description_contains: "codingjesus.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: coding_jesus
+
+  - name: Self Authoring
+    match:
+      description_contains: "selfauthoring"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: self_authoring
+
+  - name: Medium
+    match:
+      description_contains: "medium monthl"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: medium
+
+  - name: Coingecko
+    match:
+      description_contains: "coingecko"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: coingecko
+
+  - name: Fancy Quant Nation
+    match:
+      description_contains: "fancyquantnation"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: fancy_quant_nation
+
+  - name: Alex O'Connor Substack
+    match:
+      description_contains: "alex oconnor substack"
+      direction: outflow
+    enrich:
+      type: expense
+      category: leisure
+      counterparty: alex_oconnor_substack
+
+  - name: DaisyDisk
+    match:
+      description_contains: "daisydisk"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: daisydisk
+
+  - name: Unsplash
+    match:
+      description_contains: "unsplash"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: unsplash
+
+  - name: Segpay
+    match:
+      description_contains: "segpay"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: segpay
+
+  - name: Of London
+    match:
+      description_contains: "of london"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: of_london
+
+  - name: AAMI Insurance
+    match:
+      description_contains: "aami"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: aami
+
+  - name: Twilight Power
+    match:
+      description_contains: "twilight power"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: twilight_power
+
+  - name: Lo.Cafe Subscription
+    match:
+      description_contains: "lo.cafe"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+      counterparty: lo_cafe
+
+
+
+# ==================== Holidays ====================
+
+  - name: Airbnb
+    match:
+      description_contains: "airbnb"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: airbnb
+
+  - name: Booking.com
+    match:
+      description_contains: "booking.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: booking_com
+
+  - name: Flight Centre
+    match:
+      description_contains: "flight centre"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: flight_centre
+
+  - name: Virgin Australia
+    match:
+      description_contains: "virgin austr"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: virgin_australia
+
+
+  - name: Sofitel Wentworth
+    match:
+      description_contains: "sofitel wentworth"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: sofitel_wentworth
+
+  - name: Peppers/Mantra/Bfree
+    match:
+      description_contains: "peppers/mantra/ bfree"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: peppers_mantra
+
+  - name: Onsen Hot Pools
+    match:
+      description_contains: "onsen hot pools"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: onsen_hot_pools
+
+  - name: Ziptrek Ecotours
+    match:
+      description_contains: "ziptrek ecotours"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: ziptrek_ecotours
+
+  - name: Skyline Queenstown
+    match:
+      description_contains: "skyline qtn"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: skyline_queenstown
+
+  - name: Fox Glacier Guiding
+    match:
+      description_contains: "fox glacier guiding"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: fox_glacier_guiding
+
+  - name: Real NZ
+    match:
+      description_contains: "realnz"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: real_nz
+
+  - name: Tiny Away
+    match:
+      description_contains: "tinyaway.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: tiny_away
+
+  - name: Partners Booking
+    match:
+      description_contains: "partners on booking"
+      direction: outflow
+    enrich:
+      type: expense
+      category: holidays
+      counterparty: booking_com
+
+  # ==================== Other ====================
+
+  - name: Australia Post
+    match:
+      description_contains: "ap quakers hill lpo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+      counterparty: australia_post
+
+  - name: Tax
+    match:
+      description_regex: "(resident wthld|resident withhold)"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+      counterparty: ato
+
+  - name: Tax Refund
+    match:
+      description_regex: "(resident wthld)"
+      direction: inflow
+    enrich:
+      type: income
+      category: tax_refund
+      counterparty: ato
+
+  - name: Fines
+    match:
+      description_contains: "infrngmnt"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+      tags: [fines]
+
+  - name: Service NSW
+    match:
+      description_contains: "service nsw"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+      counterparty: service_nsw
+
+  - name: Next Gen Camp Tickets
+    match:
+      description_contains: "next gen camp"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+      counterparty: cfc_sydney
+
+  - name: Post Cherrybrook
+    match:
+      description_contains: "post cherrybrook"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+      counterparty: post_cherrybrook
+
+  - name: Fix-About Handyman
+    match:
+      description_contains: "fix-about"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+      counterparty: fix_about
+
+  - name: Other
+    match:
+      description_contains: "belconnen"
+      direction: outflow
+    enrich:
+      type: expense
+      category: other
+
+  # Added by enrich_manual.py on 2026-01-06
+  - name: "Income: payment from johnson s"
+    match:
+      description_exact: "payment from johnson s"
+      direction: inflow
+    enrich:
+      type: income
+      category: gift_received
+      counterparty: sarah_johnson
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: dopa martin place sydney"
+    match:
+      description_exact: "dopa martin place sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: brooklyn bridge deli sydney"
+    match:
+      description_exact: "brooklyn bridge deli sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: global-e skims melbourne"
+    match:
+      description_exact: "global-e* skims melbourne"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: claudios seafood glebe"
+    match:
+      description_exact: "claudios seafood glebe"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: payment to k vika 245365"
+    match:
+      description_exact: "payment to k vika #245365"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: rmwilliams salisbury"
+    match:
+      description_exact: "r.m.williams salisbury"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: nicholas seafood glebe"
+    match:
+      description_exact: "nicholas seafood glebe"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: skyler finch nein ip sydney"
+    match:
+      description_exact: "skyler finch nein ip sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq eat istanbul martin p sydney"
+    match:
+      description_exact: "sq *eat istanbul martin p sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: mad paws manly vale"
+    match:
+      description_exact: "mad paws manly vale"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: 10k noodles eastwood"
+    match:
+      description_exact: "10k noodles eastwood"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq the bakery sydney"
+    match:
+      description_exact: "sq *the bakery sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: industry beans sydney"
+    match:
+      description_exact: "industry beans sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: dopa martin place sydney"
+    match:
+      description_exact: "dopa martin place sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: prime vide prime vide sydney"
+    match:
+      description_exact: "prime vide* prime vide sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: eastwood mart eastwood nswau"
+    match:
+      description_exact: "eastwood mart eastwood nswau"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: bing lee electrics sydney"
+    match:
+      description_exact: "bing lee electrics sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: cabana bar sydney"
+    match:
+      description_exact: "cabana bar sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq bar pronto sydney"
+    match:
+      description_exact: "sq *bar pronto sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq marketplace balmain"
+    match:
+      description_exact: "sq *marketplace balmain"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: brooklyn bridge deli sydney"
+    match:
+      description_exact: "brooklyn bridge deli sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: mamaksmlc sydney"
+    match:
+      description_exact: "mamaksmlc sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq the bakery sydney"
+    match:
+      description_exact: "sq *the bakery sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: prime vide ad free fo sydney"
+    match:
+      description_exact: "prime vide* ad free fo sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq tuckshop sydney"
+    match:
+      description_exact: "sq *tuckshop sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: sq the bakery sydney"
+    match:
+      description_exact: "sq *the bakery sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: anthropic anthropiccom"
+    match:
+      description_exact: "anthropic anthropic.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: anthropic anthropiccom"
+    match:
+      description_exact: "anthropic anthropic.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: anthropic anthropiccom"
+    match:
+      description_exact: "anthropic anthropic.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: the duke of clarence sydney au"
+    match:
+      description_exact: "the duke of clarence sydney au"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: hakatamon ramen haymarket"
+    match:
+      description_exact: "hakatamon ramen haymarket"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: mamak haymarket haymarket"
+    match:
+      description_exact: "mamak haymarket haymarket"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: anthropic anthropiccom"
+    match:
+      description_exact: "anthropic anthropic.com"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Expense: seoulria pty ltd sydney"
+    match:
+      description_exact: "seoulria pty ltd sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-01-31
+  - name: "Income: payment from kinninmont c"
+    match:
+      description_exact: "payment from kinninmont c"
+      direction: inflow
+    enrich:
+      type: income
+      category: salary
+
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: shipley sons pty l cherrybrook"
+    match:
+      description_exact: "shipley & sons pty l cherrybrook"
+      direction: outflow
+    enrich:
+      type: expense
+      category: groceries
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: sq meet me at clovelly clovelly"
+    match:
+      description_exact: "sq *meet me at clovelly clovelly"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: payment to one playground h ezypayid_894"
+    match:
+      description_exact: "payment to one playground h ezypayid_89433676"
+      direction: outflow
+    enrich:
+      type: expense
+      category: health
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: hustlers sydney sydney au"
+    match:
+      description_exact: "hustlers sydney sydney au"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: joji sydney"
+    match:
+      description_exact: "joji sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: top tea regent sydney"
+    match:
+      description_exact: "top tea regent sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: sq letra house sydney"
+    match:
+      description_exact: "sq *letra house sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: victoria cross fresh north sydney"
+    match:
+      description_exact: "victoria cross fresh north sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: little malaysia pty sydney"
+    match:
+      description_exact: "little malaysia pty sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: payment to mr laurence mark taylor ta pa"
+    match:
+      description_exact: "payment to mr laurence mark taylor ta pa wsitive pet sitting #126938"
+      direction: outflow
+    enrich:
+      type: expense
+      category: pet
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: sp hermetica flowers woolloomooloo"
+    match:
+      description_exact: "sp hermetica flowers woolloomooloo"
+      direction: outflow
+    enrich:
+      type: expense
+      category: shopping
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: sq leible coffee pitt sydney"
+    match:
+      description_exact: "sq *leible coffee pitt sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: payment to telstra services grw00c3h"
+    match:
+      description_exact: "payment to telstra services grw00c3h"
+      direction: outflow
+    enrich:
+      type: expense
+      category: utilities
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: sq dutch smuggler 1 eliz sydney"
+    match:
+      description_exact: "sq *dutch smuggler 1 eliz sydney"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining
+
+  # Added by pf enrich on 2026-02-28
+  - name: "Expense: sq skittle lane circular quay"
+    match:
+      description_exact: "sq *skittle lane circular quay"
+      direction: outflow
+    enrich:
+      type: expense
+      category: dining

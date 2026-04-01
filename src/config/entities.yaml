@@ -1,0 +1,1857 @@
+people:
+  james_smith:
+    name: James Alexander Smith
+    nicknames:
+    - James
+    - Jim
+  sarah_johnson:
+    name: Sarah Johnson
+    nicknames:
+    - Sarah
+    - SJ
+employers:
+  acme_education:
+    name: Acme Education
+    aliases:
+    - Acme
+  meridian_group:
+    name: Meridian Financial Group
+    aliases:
+    - Meridian
+    - Meridian Group
+    - Meridian Financial
+institutions:
+  anz:
+    name: Australia and New Zealand Banking Group Limited
+    aliases:
+    - ANZ
+    - ANZ Bank
+    - ANZ Plus
+    - ANZ Banking Group
+    - Australia and New Zealand Banking Group
+    - Australia & New Zealand Banking Group
+  centrelink:
+    name: Services Australia - Centrelink
+    aliases:
+    - Centrelink
+    - Services Australia
+    - JobSeeker
+  ato:
+    name: Australian Taxation Office
+    aliases:
+    - ATO
+    - Tax Office
+  cfc_sydney:
+    name: Community Fellowship Church Sydney
+    aliases:
+    - CFC Sydney
+    - CFC
+    - CFC Church
+  haven_sydney:
+    name: Haven Sydney
+    aliases:
+    - Haven
+    - Haven City
+merchants:
+  woolworths:
+    name: Woolworths
+    aliases:
+    - Woolworths
+    - Woolies
+    - WW Metro
+  coles:
+    name: Coles
+    aliases:
+    - Coles
+    - Coles Express
+  aldi:
+    name: Aldi
+    aliases:
+    - Aldi
+  harris_farm:
+    name: Harris Farm Markets
+    aliases:
+    - Harris Farm
+  northwest_growers:
+    name: Northwest Growers
+    aliases:
+    - Northwest Growers
+  mcdonalds:
+    name: McDonald's
+    aliases:
+    - McDonalds
+    - McDonald's
+    - MCD
+  hungry_jacks:
+    name: Hungry Jack's
+    aliases:
+    - Hungry Jacks
+    - Hungry Jack's
+  two_peck:
+    name: Two Peck
+    aliases:
+    - TwoPeck
+  no1_malatang:
+    name: NO1 Malatang
+    aliases:
+    - NO1 MALATANG
+    - No1 Malatang
+  sushi_tabi:
+    name: Sushi Tabi
+    aliases:
+    - SQ *SUSHI TABI
+    - SUSHI TABI
+  soul_dining:
+    name: Soul Dining
+    aliases:
+    - SQ *SOUL DINING
+    - SOUL DINING
+  dopa_donburi:
+    name: Dopa Donburi
+    aliases:
+    - DOPA DONBURI
+    - DOPA DONBURI AND MIL
+  ground_enterprise:
+    name: Ground Enterprise Pty Ltd
+    aliases:
+    - GROUND ENTERPRISE PTY
+    - GROUND ENTERPRISE PTY CASTLE HILL
+  j_and_zhl:
+    name: J and ZHL Pty Ltd
+    aliases:
+    - J AND ZHL PTY LTD
+  lezzette_trade:
+    name: Lezzette Trade Pty Ltd
+    aliases:
+    - LEZZETTE TRADE
+    - LEZZETTE TRADE PTY LT
+  rhodes_piano:
+    name: Rhodes Piano
+    aliases:
+    - WWW.RHODESPIANO.COM
+    - RHODESPIANO.COM
+  australia_post:
+    name: Australia Post
+    aliases:
+    - AP QUAKERS HILL LPO
+    - AUSPOST
+    - AUSTRALIA POST
+  mamak:
+    name: Mamak
+    aliases:
+    - Mamak
+  kitchen_by_mike:
+    name: Kitchen by Mike
+    aliases:
+    - Kitchen by Mike
+  lune:
+    name: Lune Croissanterie
+    aliases:
+    - Lune
+    - LS Lune Croissanterie
+  bubble_nini:
+    name: Bubble Nini Cafe
+    aliases:
+    - Bubble Nini
+  yochi:
+    name: Yo-Chi
+    aliases:
+    - Yo-Chi
+    - YoChi
+  atomica:
+    name: Atomica
+    aliases:
+    - Atomica
+  eat_at_robs:
+    name: Eat at Rob's
+    aliases:
+    - Eat at Robs
+    - SQ *Eat at Robs
+  opal:
+    name: Transport for NSW (Opal)
+    aliases:
+    - Opal
+    - TransportForNSW
+    - Transport for NSW
+  seven_eleven:
+    name: 7-Eleven
+    aliases:
+    - 7-Eleven
+    - 7 Eleven
+  uber:
+    name: Uber
+    aliases:
+    - Uber* Trip
+    - Uber Trip
+  anytime_fitness:
+    name: Anytime Fitness
+    aliases:
+    - Anytime Fitness
+  relationship_room:
+    name: The Relationship Room
+    aliases:
+    - The Relationship Room
+    - Relationship Room
+  be_mine_hair:
+    name: Be Mine Hair Salon
+    aliases:
+    - Be Mine Hair Salon
+  netflix:
+    name: Netflix
+    aliases:
+    - Netflix
+  spotify:
+    name: Spotify
+    aliases:
+    - Spotify
+  openai:
+    name: OpenAI
+    aliases:
+    - OpenAI
+    - ChatGPT
+  medium:
+    name: Medium
+    aliases:
+    - Medium Monthly
+    - Medium.com
+  overleaf:
+    name: Overleaf
+    aliases:
+    - Overleaf
+    - ShareLaTeX
+  ubigi:
+    name: Ubigi (eSIM)
+    aliases:
+    - Ubigi
+    - Ubigi.com
+  target:
+    name: Target
+    aliases:
+    - Target
+  steam:
+    name: Steam (Valve)
+    aliases:
+    - Steam Games
+    - Steam
+  paypal:
+    name: PayPal
+    aliases:
+    - PayPal
+  jaeger_lecoultre:
+    name: Jaeger-LeCoultre
+    aliases:
+    - JaegerLeCoultre
+    - Jaeger-LeCoultre
+  heinemann:
+    name: Heinemann Duty Free
+    aliases:
+    - Heinemann Duty Free
+  ticketek:
+    name: Ticketek
+    aliases:
+    - TICKETEK
+    - TICKETEK PTY LTD
+  event_cinemas:
+    name: Event Cinemas
+    aliases:
+    - EVENT CINEMAS
+    - EVENT MACQUARIE
+    - EVENT CINEMAS MACQUA
+  grilld:
+    name: Grill'd
+    aliases:
+    - GRILLD
+    - GRILLD PTY LTD
+    - GRILLD PTY LTD - ROUSE
+  uniqlo:
+    name: Uniqlo
+    aliases:
+    - UNIQLO
+    - UNIQLO AUSTRALIA PTY LTD
+  moss_piglets:
+    name: Moss Piglets
+    aliases:
+    - MOSS PIGLETS PTY LTD
+    - MOSS PIGLETS PTY LTD SYDNEY
+  mayflower:
+    name: The Mayflower
+    aliases:
+    - THE MAYFLOWER
+  mejuri:
+    name: Mejuri
+    aliases:
+    - MEJURI.COM
+    - MEJURI.COM DOWNTOWN TORO
+  koorong_books:
+    name: Koorong Books
+    aliases:
+    - KOORONG BOOKS
+  feelingsex:
+    name: Feeling Sex
+    aliases:
+    - FEELINGSEX*
+    - FELSXYBEAU
+  booktopia:
+    name: Booktopia
+    aliases:
+    - BOOKTOPIA
+    - BOOKTOPIA PTY LTD
+  coursehero:
+    name: Course Hero
+    aliases:
+    - COURSEHERO
+    - COURSEHERO.COM
+  chegg:
+    name: Chegg
+    aliases:
+    - CHEGG
+  first_parking:
+    name: First Parking
+    aliases:
+    - FIRST PARKING
+  lane_cove_council:
+    name: Lane Cove Council
+    aliases:
+    - LANE COVE COUNCIL
+  harajuku_gyoza:
+    name: Harajuku Gyoza
+    aliases:
+    - HARAJUKUGYOZADH
+    - HARAJUKU GYOZA
+  coffee_trad3rs:
+    name: Coffee Trad3rs
+    aliases:
+    - COFFEE TRAD3RS
+  subway:
+    name: Subway
+    aliases:
+    - SUBWAY
+  shri_family:
+    name: Shri Family Pty Ltd
+    aliases:
+    - SHRI FAMILY PTY LTD
+  yatai_ozeki:
+    name: Yatai Ozeki
+    aliases:
+    - YATAI OZEKI
+  yakiniku_kosu:
+    name: Yakiniku Kosu
+    aliases:
+    - YAKINIKU KOSU
+  pho_mai:
+    name: Pho Mai
+    aliases:
+    - PHO MAI
+  jewel_restaurants:
+    name: Jewel Restaurants
+    aliases:
+    - JEWEL RESTAURANTS
+    - JEWEL RESTAURANTS PTY
+  etsy:
+    name: Etsy
+    aliases:
+    - ETSY.COM
+  ampol:
+    name: Ampol
+    aliases:
+    - AMPOL
+  sp_floraly_flowers:
+    name: SP Floraly Flowers
+    aliases:
+    - SP FLORALY FLOWERS
+  transport_nsw:
+    name: Transport NSW
+    aliases:
+    - Transport New South Wales
+  lyka:
+    name: Lyka
+    aliases:
+    - Lyka Pet Food
+  fetch:
+    name: Fetch Pet Insurance
+    aliases:
+    - Fetch Pet
+    - Fetch
+  rouse_hill_family_vets:
+    name: Rouse Hill Family Vets
+    aliases:
+    - Rouse Hill Vets
+  wilson:
+    name: Wilson
+    aliases:
+    - Wilson Parking
+  amazon:
+    name: Amazon
+    aliases:
+    - Amazon Prime
+  gong_cha:
+    name: Gong Cha
+    aliases:
+    - GongCha
+  sharetea:
+    name: Share Tea
+    aliases:
+    - ShareTea
+  the_daily_wire:
+    name: The Daily Wire
+    aliases:
+    - Daily Wire
+  sushi_hub:
+    name: Sushi Hub
+    aliases:
+    - SushiHub
+  miracle_supermarket:
+    name: Miracle Supermarket
+    aliases:
+    - Miracle
+  binge:
+    name: Binge
+    aliases:
+    - hubbl
+  zoom:
+    name: Zoom
+    aliases:
+    - zoom.us
+  kindle:
+    name: Kindle
+    aliases:
+    - kindle
+  tradingint:
+    name: TradingInt
+    aliases:
+    - trading interview
+  hukuya:
+    name: Hukuya
+  iga:
+    name: IGA
+  messina:
+    name: Messina
+  city_of_sydney:
+    name: City of Sydney
+  papparich:
+    name: Papparich
+  paramount:
+    name: Paramount
+  adanos:
+    name: Adanos Grill
+  yogurberry:
+    name: Yogurberry
+  dining_co:
+    name: The Dining & Co
+  martellis:
+    name: Martelli's Fruit Market
+  meta:
+    name: Meta
+    aliases:
+    - meta
+    - Meta
+    - Google
+  ms_dumpling:
+    name: Ms Dumpling
+  frango:
+    name: The Original Frango
+  makanai:
+    name: Makanai
+  yallah:
+    name: Yallah Eat
+  marys:
+    name: Mary's
+  udemy:
+    name: Udemy
+  sixseveneight:
+    name: sixseveneight
+  tradermath:
+    name: TraderMath
+  burger_point:
+    name: Burger Point
+  costis:
+    name: Costi's
+  oz_hair_beauty:
+    name: Oz Hair & Beauty
+    aliases:
+    - oz hair beauty miranda
+  yippen_nails:
+    name: Yippen Nails
+    aliases:
+    - yippen k nail
+  sleeping_duck:
+    name: Sleeping Duck
+    aliases:
+    - sleeping duck pty ltd
+  bunnings:
+    name: Bunnings
+    aliases:
+    - bunnings
+  beacon_lighting:
+    name: Beacon Lighting
+    aliases:
+    - beacon lighting
+  freedom_furniture:
+    name: Freedom Furniture
+    aliases:
+    - freedom furniture
+  poliform:
+    name: Poliform
+    aliases:
+    - poliform
+  bradnams:
+    name: Bradnams
+    aliases:
+    - bradnams
+  mecca:
+    name: Mecca
+    aliases:
+    - mecca castle towers
+    - mecca brands pty ltd
+  into_laksa:
+    name: Into Laksa
+    aliases:
+    - into laksa
+  the_tuckshop:
+    name: The Tuckshop
+    aliases:
+    - the tuckshop
+  hills_kbbq:
+    name: Hills K-BBQ
+    aliases:
+    - hills k-bbq
+  el_jannah:
+    name: El Jannah
+    aliases:
+    - www.eljannah.com.au
+  kaito:
+    name: Kaito
+    aliases:
+    - kaito castle hill
+  zushi:
+    name: Zushi
+    aliases:
+    - zushi barangaroo
+  ippudo:
+    name: Ippudo
+    aliases:
+    - ippudo australia
+  ume_restaurant:
+    name: Ume Restaurant
+    aliases:
+    - ume restaurant
+  bettys_burgers:
+    name: Betty's Burgers
+    aliases:
+    - bettys burgers
+  governor_hotel:
+    name: The Governor Hotel
+    aliases:
+    - the governor hotel
+  restaurant_hubert:
+    name: Restaurant Hubert
+    aliases:
+    - restaurant hubert
+  tottis:
+    name: Bar Totti's
+    aliases:
+    - totti's
+    - bar totti's
+  coco:
+    name: Coco
+    aliases:
+    - coco
+    - coco rhode
+  yo_chi:
+    name: Yo-Chi
+    aliases:
+    - yo-chi
+  pet_circle:
+    name: Pet Circle
+    aliases:
+    - pet circle
+  david_jones:
+    name: David Jones
+    aliases:
+    - david jones limited
+  officeworks:
+    name: Officeworks
+    aliases:
+    - officeworks
+  bonds:
+    name: Bonds
+    aliases:
+    - bonds
+  sheridan:
+    name: Sheridan
+    aliases:
+    - sheridan
+  sydney_opera_house:
+    name: Sydney Opera House
+    aliases:
+    - sydney opera house
+  enmore_theatre:
+    name: Enmore Theatre
+    aliases:
+    - enmore theatre
+  airbnb:
+    name: Airbnb
+    aliases:
+    - airbnb
+  booking_com:
+    name: Booking.com
+    aliases:
+    - booking.com
+  flight_centre:
+    name: Flight Centre
+    aliases:
+    - flight centre
+  virgin_australia:
+    name: Virgin Australia
+    aliases:
+    - virgin austr
+  claude_ai:
+    name: Claude.ai
+    aliases:
+    - claude.ai
+  grammarly:
+    name: Grammarly
+    aliases:
+    - grammarly
+  audible:
+    name: Audible
+    aliases:
+    - audible
+  nordvpn:
+    name: NordVPN
+    aliases:
+    - nordvpn
+  wallstreet_quants:
+    name: Wall Street Quants
+    aliases:
+    - wallstreetquants
+  dr_peter_palesy:
+    name: Dr Peter Palesy
+    aliases:
+    - dr peter palesy
+  kellyville_medical:
+    name: Kellyville Medical Centre
+    aliases:
+    - kellyville medical
+  pepper_lunch:
+    name: Pepper Lunch
+    aliases:
+    - pepper lunch sydney
+  o_chicken:
+    name: O Chicken
+    aliases:
+    - o chicken rouse hill
+  eat_grk:
+    name: Eat GRK
+    aliases:
+    - eat grk
+  wokafella_bbq:
+    name: Wokafella BBQ
+    aliases:
+    - wokafella bbq
+  love_machine:
+    name: The Love Machine
+    aliases:
+    - the love machine
+  bistro_nido:
+    name: Bistro Nido
+    aliases:
+    - bistro nido
+  meat_wine_co:
+    name: The Meat and Wine Co
+    aliases:
+    - the meat and wine co
+  lanzhou_beef:
+    name: Lanzhou Beef Noodle
+    aliases:
+    - 1919 lanzhou
+    - 1915 lanzhou
+  salt_light_cafe:
+    name: Salt & Light Cafe
+    aliases:
+    - salt & light cafe
+  ezra_restaurant:
+    name: Ezra Restaurant
+    aliases:
+    - ezra restaurant
+  bistro_kai:
+    name: Bistro Kai
+    aliases:
+    - bistro kai
+  iiko_mazesoba:
+    name: Iiko Mazesoba
+    aliases:
+    - iiko mazesoba
+  butchers_buffet:
+    name: Butchers Buffet
+    aliases:
+    - butchers buffet
+  stake_sydney:
+    name: Stake Sydney
+    aliases:
+    - stake sydney
+  suitsupply:
+    name: Suitsupply
+    aliases:
+    - suitsupply
+  assembly_label:
+    name: Assembly Label
+    aliases:
+    - assembly label
+  high_n_dry:
+    name: High-n-Dry
+    aliases:
+    - www.high-n-dry.com.au
+  native_instruments:
+    name: Native Instruments
+    aliases:
+    - native instruments
+  shenzhen_audio:
+    name: Shenzhen Audio
+    aliases:
+    - shenzhenaudio
+  grovemade:
+    name: Grovemade
+    aliases:
+    - grovemade
+  keychron:
+    name: Keychron
+    aliases:
+    - keychron
+  osume:
+    name: Osume
+    aliases:
+    - osume
+  robert_gordon:
+    name: Robert Gordon
+    aliases:
+    - robert gordon
+  transparent_labs:
+    name: Transparent Labs
+    aliases:
+    - transparent labs
+  optimal_pharmacy:
+    name: Optimal Pharmacy
+    aliases:
+    - optimal pharmacy
+  friendly_pharmacy:
+    name: Friendly Pharmacy
+    aliases:
+    - friendly pharmacy
+  good_games:
+    name: Good Games
+    aliases:
+    - goodgames
+  entertainment_quarter:
+    name: The Entertainment Quarter
+    aliases:
+    - the entertainment quarter
+  point_parking:
+    name: Point Parking
+    aliases:
+    - point parking
+  wsu_parking:
+    name: WSU Parking
+    aliases:
+    - wsu parking
+  kings_cross_cp:
+    name: Kings Cross Car Park
+    aliases:
+    - kings cross cp
+  cellopark:
+    name: Cellopark
+    aliases:
+    - cellopark
+  daily_blooms:
+    name: Daily Blooms
+    aliases:
+    - daily blooms
+  blanc_27_floral:
+    name: Blanc 27 Floral Design
+    aliases:
+    - blanc 27
+  field_potter:
+    name: Field and Potter
+    aliases:
+    - field and potter
+  absolute_automotive:
+    name: Absolute Automotive
+    aliases:
+    - absolute automotive
+  len_wallis_audio:
+    name: Len Wallis Audio
+    aliases:
+    - len wallis audio
+  zerogpt:
+    name: ZeroGPT
+    aliases:
+    - zerogpt
+  echst_net:
+    name: Echst.net
+    aliases:
+    - echst.net
+  coding_jesus:
+    name: Coding Jesus
+    aliases:
+    - codingjesus.com
+  self_authoring:
+    name: Self Authoring
+    aliases:
+    - selfauthoring.com
+  coingecko:
+    name: Coingecko
+    aliases:
+    - coingecko
+  fancy_quant_nation:
+    name: Fancy Quant Nation
+    aliases:
+    - fancyquantnation.com
+  alex_oconnor_substack:
+    name: Alex O'Connor Substack
+    aliases:
+    - alex oconnor substack
+  daisydisk:
+    name: DaisyDisk
+    aliases:
+    - daisydisk
+  unsplash:
+    name: Unsplash
+    aliases:
+    - unsplash
+  segpay:
+    name: Segpay
+    aliases:
+    - segpay
+  fresh_fruit_market:
+    name: Fresh Fruit Market
+    aliases:
+    - fresh fruit market
+  beaumont_hill_bakery:
+    name: Beaumont Hill Bakery
+    aliases:
+    - beaumont hill bakery
+  bonbons_bakery:
+    name: Bonbons Bakery
+    aliases:
+    - bonbons bakery
+  lune_croissanterie:
+    name: Lune Croissanterie
+    aliases:
+    - lune croissanterie
+  rollers_bakehouse:
+    name: Rollers Bakehouse
+    aliases:
+    - rollers bakehouse
+  service_nsw:
+    name: Service NSW
+    aliases:
+    - service nsw
+  northern_beaches_council:
+    name: Northern Beaches Council
+    aliases:
+    - northern beaches council
+  mosman_council:
+    name: Mosman Municipal Council
+    aliases:
+    - mosman council
+  waverley_council:
+    name: Waverley Council
+    aliases:
+    - waverley council
+  sofitel_wentworth:
+    name: Sofitel Wentworth Sydney
+    aliases:
+    - sofitel wentworth
+  peppers_mantra:
+    name: Peppers/Mantra/Bfree
+    aliases:
+    - peppers/mantra/ bfree
+  onsen_hot_pools:
+    name: Onsen Hot Pools
+    aliases:
+    - onsen hot pools
+  ziptrek_ecotours:
+    name: Ziptrek Ecotours
+    aliases:
+    - ziptrek ecotours
+  skyline_queenstown:
+    name: Skyline Queenstown
+    aliases:
+    - skyline qtn
+  fox_glacier_guiding:
+    name: Fox Glacier Guiding
+    aliases:
+    - fox glacier guiding
+  real_nz:
+    name: Real NZ
+    aliases:
+    - realnz
+  tiny_away:
+    name: Tiny Away
+    aliases:
+    - tinyaway.com
+  intimina:
+    name: Intimina
+    aliases:
+    - intimina
+  ebay:
+    name: eBay
+    aliases:
+    - ebay
+  squarespace:
+    name: Squarespace
+    aliases:
+    - squarespace
+  convergeau:
+    name: ConvergeAU
+    aliases:
+    - convergeau
+  financial_times:
+    name: Financial Times
+  newmarket_hotel:
+    name: The Newmarket Hotel
+  peters_fish_market:
+    name: Peter's Fish Market
+  chemist_warehouse:
+    name: Chemist Warehouse
+  haymarket_tobacconist:
+    name: Haymarket Tobbaconist
+  chop_butchery:
+    name: Chop Butchery
+  georges_fine_meats:
+    name: Georges Fine Meats
+  liquorland:
+    name: Liquorland
+    aliases:
+    - liquorland
+  bws:
+    name: BWS
+    aliases:
+    - bws liquor
+  red_rooster:
+    name: Red Rooster
+    aliases:
+    - red rooster
+  sushiya:
+    name: Sushiya
+    aliases:
+    - sushiya castle hill
+  ice_kirin_bar:
+    name: Ice Kirin Bar
+    aliases:
+    - ice kirin bar
+  grounds_garden:
+    name: Grounds Garden
+    aliases:
+    - grounds garden
+  readings:
+    name: Readings
+    aliases:
+    - readings melbourne
+  soh_theatre_bars:
+    name: SOH Theatre Bars
+    aliases:
+    - soh theatre bars
+  eatclub_financial:
+    name: Eatclub Financial
+    aliases:
+    - eatclub financial
+  inner_west_council:
+    name: Inner West Council
+    aliases:
+    - inner west council
+  pennant_hills_seafood:
+    name: Pennant Hills Seafood
+  the_morrison:
+    name: The Morrison Bar
+    aliases:
+    - the morrison sydney
+  rising_sun_workshop:
+    name: Rising Sun Workshop
+    aliases:
+    - rising sun workshop
+  stellini_pasta:
+    name: Stellini Pasta Bar
+    aliases:
+    - stellini pasta bar
+  atomic_press:
+    name: Atomic Press
+    aliases:
+    - atomic press on camp
+  platinum_food:
+    name: Platinum Food Holdings
+    aliases:
+    - platinum food holdings
+  ottimo_house:
+    name: Ottimo House
+    aliases:
+    - ottimo house
+  leaf_cafe:
+    name: Leaf Cafe & Co
+    aliases:
+    - leaf cafe & co
+    - sq *leaf cafe
+  super_chick:
+    name: Super Chick
+    aliases:
+    - super chick
+  the_burrow:
+    name: The Burrow
+    aliases:
+    - ls the burrow
+  ital_st_kitchen:
+    name: Ital St Kitchen
+    aliases:
+    - ital st kitchnorwest
+  boost_juice:
+    name: Boost Juice
+    aliases:
+    - boost juice
+    - boost castle towers
+  kisum_restaurant:
+    name: Kisum Restaurant
+    aliases:
+    - zlr*kisum restaurant
+  the_hardware_club:
+    name: The Hardware Club
+    aliases:
+    - the hardware club
+  seven_apples:
+    name: 7 Apples
+    aliases:
+    - 7 apples
+  alhgroup_meu:
+    name: ALH Group Me&U
+    aliases:
+    - www.alhgroup.com
+  ktbbq:
+    name: KTBBQ
+    aliases:
+    - ktbbq
+  coffee_on_campus:
+    name: Coffee on Campus
+    aliases:
+    - coffee on campus
+  beysis:
+    name: Beysis
+    aliases:
+    - beysis pty ltd
+    - sp beysis
+  lyw_chatswood:
+    name: LYW Chatswood
+    aliases:
+    - lyw chatswood
+  pappa_flock:
+    name: Pappa Flock
+    aliases:
+    - pappa flock
+  sushi_culture:
+    name: Sushi Culture
+    aliases:
+    - sushi culture kv
+  machi_machi:
+    name: Machi Machi
+    aliases:
+    - machi machi
+  john_belvedere:
+    name: John Belvedere
+    aliases:
+    - john belvedere
+  belles:
+    name: Belles Hot Chicken
+    aliases:
+    - belles sydney
+  sushi_roll:
+    name: Sushi Roll
+    aliases:
+    - sushi roll
+  cali_press:
+    name: Cali Press
+    aliases:
+    - cali press
+  gami_chicken:
+    name: Gami Chicken
+    aliases:
+    - gami castle towers
+  homage_coffee:
+    name: Homage Specialty Coffee
+    aliases:
+    - homage specialty cof
+  the_caterpillar_club:
+    name: The Caterpillar Club
+    aliases:
+    - the caterpillar club
+  lifegrain:
+    name: Lifegrain
+    aliases:
+    - lifegrain pty ltd
+  restaurant_orange:
+    name: Restaurant Orange
+    aliases:
+    - restaurant orange
+  carls_jr:
+    name: Carl's Jr
+    aliases:
+    - carls junior
+  borrodell_estate:
+    name: Borrodell Estate
+    aliases:
+    - borrodellesta
+  larder_home:
+    name: Larder Home
+    aliases:
+    - ls larder home
+  oil_and_herb:
+    name: Oil and Herb
+    aliases:
+    - oil and herb
+  whale_tea:
+    name: Whale Tea
+    aliases:
+    - sq *whale tea
+  three_weeds:
+    name: 3 Weeds Rozelle
+    aliases:
+    - 3 weeds rozelle
+  chaco_ramen:
+    name: Chaco Ramen
+    aliases:
+    - ls chaco ramen
+  volcanos:
+    name: Volcanos
+    aliases:
+    - volcanos blacktown
+  rivareno_gelato:
+    name: Rivareno Gelato
+    aliases:
+    - rivareno gelato
+  archie_rose:
+    name: Archie Rose Distillery
+    aliases:
+    - sq *archie rose
+  da_mario:
+    name: Da Mario
+    aliases:
+    - da mario
+  chefs_gallery:
+    name: Chef's Gallery
+    aliases:
+    - sq *chefs gallery
+  potato_corner:
+    name: Potato Corner
+    aliases:
+    - potato corner
+    - sq *potato corner
+  the_beige_brewers:
+    name: The Beige Brewers
+    aliases:
+    - the beige brewers
+  lumi_dining:
+    name: Lumi Dining
+    aliases:
+    - www.lumidining.com
+  world_famous_fish:
+    name: World Famous Fish & Chips
+    aliases:
+    - world famous fish & c
+  smoking_gringos:
+    name: Smoking Gringos
+    aliases:
+    - sq *smoking gringos
+  mappen:
+    name: Mappen
+    aliases:
+    - mappen
+  joes_north_rocks:
+    name: Joe's North Rocks
+    aliases:
+    - joes north rocks gourm
+  jeans_chilli_chicken:
+    name: Jean's Chilli Chicken
+    aliases:
+    - jeans chilli chicken
+  gradueat:
+    name: Gradueat
+    aliases:
+    - gradueat
+  hashi_sushi:
+    name: Hashi Sushi
+    aliases:
+    - hashi sushi
+  kuali:
+    name: Kuali
+    aliases:
+    - ls kuali
+  pattisons:
+    name: Pattisons
+    aliases:
+    - pattisons
+  toei:
+    name: Toei
+    aliases:
+    - sq *toei
+  haru_sushi:
+    name: Haru Healthy Sushi
+    aliases:
+    - ls haru healthy sushi
+  superb_sunny:
+    name: Superb Sunny
+    aliases:
+    - superb sunny pty
+  lokal_wine:
+    name: Lokal Wine
+    aliases:
+    - ls lokal wine
+  jr_mochi:
+    name: JR Mochi
+    aliases:
+    - jr mochi
+  max_joy:
+    name: The Max Joy Co
+    aliases:
+    - the max joy co
+  sushiroll_unsw:
+    name: Sushi Roll UNSW
+    aliases:
+    - sushiroll unsw
+  fishbowl:
+    name: Fishbowl
+    aliases:
+    - sq *fishbowl
+    - www.fishbowl
+  genzo:
+    name: Genzo
+    aliases:
+    - genzo sydney
+  opera_bar:
+    name: Opera Bar
+    aliases:
+    - opera bar
+  arctic_white:
+    name: Arctic White
+    aliases:
+    - arctic white
+  vege_for_love:
+    name: Vege for Love
+    aliases:
+    - sq *vege for love
+  biryani_indian:
+    name: Biryani Indian
+    aliases:
+    - sq *biryani indian
+  l_and_j_food:
+    name: L and J Food Co
+    aliases:
+    - l and j food co
+  royal_hotel_bondi:
+    name: Royal Hotel Bondi
+    aliases:
+    - royal hotel bondi
+  phuoc_an:
+    name: Phuoc An
+    aliases:
+    - phuoc an pty ltd
+  headlands_coffee:
+    name: Headlands Coffee
+    aliases:
+    - sq *headlands coffee
+  milkwood_bakery:
+    name: Milkwood Bakery
+    aliases:
+    - ls milkwood bakery
+  original_lolly:
+    name: The Original Lolly
+    aliases:
+    - smp*the original loll
+  earnest_arthur:
+    name: Earnest Arthur
+    aliases:
+    - earnest arthur
+  sushi_love:
+    name: Sushi Love
+    aliases:
+    - sushi love pty
+  broadwater_oysters:
+    name: Broadwater Oysters
+    aliases:
+    - ls broadwater oysters
+  qt_sydney:
+    name: QT Sydney
+    aliases:
+    - qt sydney
+  pado_poke:
+    name: Pado Poke
+    aliases:
+    - sq *pado poke
+  sushi_train:
+    name: Sushi Train
+    aliases:
+    - sushi train
+  prospect_hotel:
+    name: Prospect Hotel
+    aliases:
+    - prospect hotel
+  sushi_naya:
+    name: Sushi Naya
+    aliases:
+    - sushi naya
+  arthur_restaurant:
+    name: Arthur Restaurant
+    aliases:
+    - ls arthur
+  jbae_holdings:
+    name: JBAE Holdings
+    aliases:
+    - jbae holdings
+  ts_ordering:
+    name: TS Ordering
+    aliases:
+    - ts ordering
+  anita_gelato:
+    name: Anita Gelato
+    aliases:
+    - ls anita gelato
+  fg_martin_place:
+    name: FG Martin Place
+    aliases:
+    - fg martin place
+  mikazuki:
+    name: Mikazuki
+    aliases:
+    - mikazuki riverside
+  loven_craft:
+    name: Loven Craft Bakery
+    aliases:
+    - loven craft bakery
+  christies_seafood:
+    name: Christie's Seafood
+    aliases:
+    - christies seafood
+  gur13:
+    name: Gur13
+    aliases:
+    - gur13 pty
+  universal_darling:
+    name: Universal Darling
+    aliases:
+    - universal darling
+  petersham_charcoal:
+    name: Petersham Charcoal Chicken
+    aliases:
+    - petersham charcoal chi
+  maybe_sammy:
+    name: Maybe Sammy
+    aliases:
+    - maybe sammy
+    - ls maybe sammy
+  kov_k_food:
+    name: Kov K Food
+    aliases:
+    - kov k food
+  boss_mexican:
+    name: Boss Mexican
+    aliases:
+    - boss mexican
+  soban_joseon:
+    name: Soban by Joseon
+    aliases:
+    - sq *soban by joseon
+  otoro:
+    name: Otoro
+    aliases:
+    - smp*otoro
+  goose_goose:
+    name: Goose Goose Bakery
+    aliases:
+    - sq *goose goose
+  westwood_pizza:
+    name: Westwood Pizza
+    aliases:
+    - sq *westwood pizza
+  ume_burger:
+    name: Ume Burger
+    aliases:
+    - ume burger
+  tobys_estate:
+    name: Toby's Estate
+    aliases:
+    - toby's estate
+  thicc_cookies:
+    name: Thicc Cookies
+    aliases:
+    - sq *thicc cookies
+  hello_lemonade:
+    name: Hello Lemonade
+    aliases:
+    - sq *hello lemonade
+  concrete_jungle:
+    name: Concrete Jungle
+    aliases:
+    - concrete jungle
+  broadway_trading:
+    name: Broadway Trading
+    aliases:
+    - sq *broadway trading
+  camp_cove_kiosk:
+    name: Camp Cove Kiosk
+    aliases:
+    - sq *camp cove kiosk
+  edomae_sushi:
+    name: Edomae Sushi
+    aliases:
+    - zlr*edomae sushi
+  mensho_tokyo:
+    name: Mensho Tokyo
+    aliases:
+    - mensho tokyo
+  heyhey:
+    name: HeyHey
+    aliases:
+    - heyhey burwood
+    - heyhey investment
+  kurumac:
+    name: Kurumac
+    aliases:
+    - ls kurumac
+  gs_789:
+    name: GS 789
+    aliases:
+    - gs 789 pty
+  nandos:
+    name: Nando's
+    aliases:
+    - nandos
+  gozleme_king:
+    name: Gozleme King
+    aliases:
+    - smp*gozleme king
+  prefecture:
+    name: Prefecture
+    aliases:
+    - sq *prefecture
+  an_viet:
+    name: An Viet
+    aliases:
+    - an viet castle hill
+  the_parlour_room:
+    name: The Parlour Room
+    aliases:
+    - the parlour room
+  la_belle_miette:
+    name: La Belle Miette
+    aliases:
+    - sq *la belle miette
+  tamon_sushi:
+    name: Tamon Sushi Bar
+    aliases:
+    - sq *tamon sushi bar
+  hawkesbury_oysters:
+    name: Hawkesbury River Oysters
+    aliases:
+    - sq *hawkesbury river o
+  franquette_creperie:
+    name: Franquette Creperie
+    aliases:
+    - franquette creperie
+  vapiano:
+    name: Vapiano
+    aliases:
+    - vapiano
+  js_fine_coffee:
+    name: J&S Fine Coffee
+    aliases:
+    - j&s fine coffee
+  coffee_by_dave:
+    name: Coffee by Dave
+    aliases:
+    - zlr*coffee by dave
+  water_spaniel:
+    name: Water Spaniel
+    aliases:
+    - sq *water spaniel
+  maeda:
+    name: Maeda
+    aliases:
+    - sq *maeda
+  jiangs_yunnan:
+    name: Jiang's Yunnan
+    aliases:
+    - jiangs yunnan
+  kuon_omakase:
+    name: Kuon Omakase
+    aliases:
+    - kuon omakase
+  hey_chinatown:
+    name: Hey Chinatown
+    aliases:
+    - hey chinatown
+  winlada:
+    name: Winlada
+    aliases:
+    - winlada pty
+  beijing_impression:
+    name: Beijing Impression
+    aliases:
+    - beijing impression
+  bills_bondi:
+    name: Bill's Bondi
+    aliases:
+    - ls bills bondi
+  mpr_pork_rolls:
+    name: MPR Pork Rolls
+    aliases:
+    - sq *mpr pork rolls
+  flipp_carmel:
+    name: Flipp Carmel Village
+    aliases:
+    - flipp carmel village
+  red_galangal:
+    name: Red Galangal
+    aliases:
+    - red galangal
+  ollie_james:
+    name: Ollie James
+    aliases:
+    - sp ollie james
+  jsn_retail:
+    name: JSN Retail
+    aliases:
+    - jsn retail castle
+  audiophile_shop:
+    name: Audiophile Shop
+    aliases:
+    - sp audiophile shop
+  royal_design_group:
+    name: Royal Design Group
+    aliases:
+    - royal design group
+  alquemie:
+    name: Alquemie
+    aliases:
+    - alquemie lcs
+  who_is_elijah:
+    name: Who is Elijah
+    aliases:
+    - who is elijah
+  muji:
+    name: Muji
+    aliases:
+    - muji australia
+  kitchen_warehouse:
+    name: Kitchen Warehouse
+    aliases:
+    - kitchen warehouse
+  cr_qvb:
+    name: CR QVB
+    aliases:
+    - cr qvb
+  ck_underwear:
+    name: CK Underwear
+    aliases:
+    - ck underwear
+  interdyn:
+    name: Interdyn
+    aliases:
+    - interdyn pty ltd
+  dj_city:
+    name: DJ City
+    aliases:
+    - d j city
+  digital_river:
+    name: Digital River
+    aliases:
+    - digital river ireland
+  lutroo:
+    name: Lutroo Christian Garment
+    aliases:
+    - lutroo christian garme
+  petals_leaves:
+    name: Petals & Leaves
+    aliases:
+    - petals & leaves
+  continent_supply:
+    name: Continent Supply Chain
+    aliases:
+    - continent supply chain
+  jb_hifi:
+    name: JB Hi-Fi
+    aliases:
+    - jb hi fi
+  apple:
+    name: Apple
+    aliases:
+    - apple r344
+    - apple online
+  iguana_sell:
+    name: Iguana Sell
+    aliases:
+    - sp iguana sell
+  selby_acoustics:
+    name: Selby Acoustics
+    aliases:
+    - selby acoust
+  osawa_enterprises:
+    name: Osawa Enterprises
+    aliases:
+    - sq *osawa enterprises
+  fig_n_bloom:
+    name: Fig n Bloom
+    aliases:
+    - sp fig n bloom
+  kmart:
+    name: Kmart
+    aliases:
+    - kmart
+  frank_green:
+    name: Frank Green
+    aliases:
+    - frank green
+  general_pants:
+    name: General Pants
+    aliases:
+    - general pants
+  shopify_fydoo:
+    name: Shopify Fydoo
+    aliases:
+    - sp shopify fydoo
+  maison_de_sabre:
+    name: Maison de Sabre
+    aliases:
+    - sp maison de sabre
+  the_max_stand:
+    name: The Max Stand
+    aliases:
+    - sp the max stand
+  milligram:
+    name: Milligram
+    aliases:
+    - sp milligram
+  godiva:
+    name: Godiva
+    aliases:
+    - godiva australia
+  green_toad:
+    name: Green Toad Ski Shop
+    aliases:
+    - green toad ski shop
+  paddy_pallin:
+    name: Paddy Pallin
+    aliases:
+    - paddy pallin
+  kathmandu:
+    name: Kathmandu
+    aliases:
+    - kathmandu pty ltd
+  the_north_face:
+    name: The North Face
+    aliases:
+    - tnf sydney
+  tt_gallery:
+    name: TT Gallery
+    aliases:
+    - tt gallery mini stor
+  flower_growers:
+    name: TG Flower Growers
+    aliases:
+    - zlr*tg flower growers
+  django_co:
+    name: Django Co
+    aliases:
+    - sp django co
+  incu:
+    name: Incu
+    aliases:
+    - incu pty
+  strapify:
+    name: Strapify
+    aliases:
+    - sp strapify
+  flowers_for_everyone:
+    name: Flowers for Everyone
+    aliases:
+    - sq *flowers for everyone
+  floraly_flowers:
+    name: Floraly Flowers
+    aliases:
+    - floraly flowers
+  central_store:
+    name: Central Store
+    aliases:
+    - central store
+  supamart:
+    name: Supamart
+    aliases:
+    - supamart
+  wine_orange:
+    name: Wine Orange
+    aliases:
+    - wine orange
+  jervis_bay_meat:
+    name: Jervis Bay Meat Co
+    aliases:
+    - jervisbaymeatco
+  eden_road_wines:
+    name: Eden Road Wines
+    aliases:
+    - eden road wine
+    - 231pin* eden road
+  lake_george_winery:
+    name: Lake George Winery
+    aliases:
+    - sq *lake george winery
+  bluewave_seafood:
+    name: Bluewave Seafood
+    aliases:
+    - bluewave seafood
+  village_convenience:
+    name: Village Convenience
+    aliases:
+    - village convenience
+  am_mart:
+    name: AM Mart
+    aliases:
+    - am mart norton plaza
+  freshworld:
+    name: Freshworld
+    aliases:
+    - freshworld castlehill
+  ezymart:
+    name: Ezymart
+    aliases:
+    - ezymart
+  dan_murphys:
+    name: Dan Murphy's
+    aliases:
+    - dan murphy's
+  bp:
+    name: BP
+    aliases:
+    - bp charge
+    - bp express
+    - bp dural
+  sydney_airport_parking:
+    name: Sydney Airport Parking
+    aliases:
+    - syd aprt intnl carp
+  nbc_parking:
+    name: NBC Pay & Display
+    aliases:
+    - nbc-pay & display
+  pbs_eastwood:
+    name: PBS Eastwood Pharmacy
+    aliases:
+    - pbs eastwood pty ltd
+  furbo:
+    name: Furbo Pet Camera
+    aliases:
+    - furbo pet camera
+  aussie_paws:
+    name: Aussie Paws
+    aliases:
+    - sp aussie paws
+  native_collars:
+    name: Native Collars
+    aliases:
+    - sp native collars
+  paw_stars:
+    name: Paw Stars
+    aliases:
+    - smp*paw stars
+  urban_petz:
+    name: Urban Petz
+    aliases:
+    - sq *urban petz
+  oz_grooming:
+    name: Oz Grooming
+    aliases:
+    - oz grooming
+  petnetwork:
+    name: Pet Network
+    aliases:
+    - sp petnetwork
+  doog:
+    name: DOOG Dog Owners
+    aliases:
+    - sp doog dog owners
+  of_london:
+    name: Of London
+    aliases:
+    - of london
+  aami:
+    name: AAMI
+    aliases:
+    - aami
+  twilight_power:
+    name: Twilight Power
+    aliases:
+    - payment to twilight power
+  lo_cafe:
+    name: Lo.Cafe
+    aliases:
+    - lo.cafe atibaia
+  unsw_tickets:
+    name: UNSW Tickets
+    aliases:
+    - tickets*unsw
+  activate_uts:
+    name: Activate UTS
+    aliases:
+    - ezi*activateuts
+  smart_events:
+    name: Smart Events
+    aliases:
+    - smart events and consu
+  sopa_booking:
+    name: SOPA Online Booking
+    aliases:
+    - sopa online booking
+  ferve_cinema:
+    name: Ferve Golden Age Cinema
+    aliases:
+    - ferve golden age cin
+  post_cherrybrook:
+    name: Post Cherrybrook LPO
+    aliases:
+    - post cherrybrook lpo
+  fix_about:
+    name: Fix-About Handyman
+    aliases:
+    - fix-about handyman
+  aussie_sisters:
+    name: Aussie Sisters Catering
+    aliases:
+    - sq *aussie sisters cateri
+  gloria_jeans:
+    name: Gloria Jeans
+  designa:
+    name: Designa
+  the_relationship_room:
+    name: The Relationship Room
+  uliveto:
+    name: Uliveto
+  reds:
+    name: REDS
+  icy_spicy:
+    name: Icy Spicy
+  delise:
+    name: Delise
+  13_broad:
+    name: 13 Broad
+  loulou:
+    name: Loulou
+    type: merchant
+  flower_child:
+    name: Flower Child
+    type: merchant
+  cos:
+    name: Cos
+    type: merchant
+  Jaeger-LeCoultre:
+    name: Jaeger-LeCoultre
+    type: merchant
+  Northwest Growers:
+    name: Northwest Growers
+    type: merchant
+  Castle Hill Mart:
+    name: Castle Hill Mart
+    type: merchant

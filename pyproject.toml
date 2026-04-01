@@ -1,0 +1,152 @@
+[project]
+name = "personal-finance"
+version = "0.0.1"
+description = "A Python package for personal finance management. It ingests transaction data from bank statement exports, assigns categories to income and expenses, and produces structured financial reports such as balance sheets and income statements."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "James Smith", email = "jsmith.finance@example.com" }]
+
+dependencies = [
+    # Core data modeling
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+
+    # Data analysis
+    "pandas>=2.2",
+    "numpy>=1.26",
+
+    # Excel handling
+    "openpyxl>=3.1",        # Read/write xlsx
+    "xlrd>=2.0",            # Read legacy xls
+
+    # PDF parsing
+    "pdfplumber>=0.10",     # Extract text from bank statement PDFs
+
+    # Date handling
+    "python-dateutil>=2.9",
+
+    # Configuration
+    "pyyaml>=6.0",
+
+    # CLI (optional but useful)
+    "typer>=0.12",
+    "rich>=13.7",           # Pretty terminal output
+]
+
+[project.optional-dependencies]
+# Development tools
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",            # Linter + formatter (replaces black, isort, flake8)
+    "mypy>=1.10",           # Type checking
+    "pre-commit>=3.7",
+    "ipython>=8.24",
+]
+
+# Web dashboard (Phase 2)
+web = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.29",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",  # File uploads
+]
+
+# PDF and reporting
+reports = [
+    "weasyprint>=62.0",     # HTML to PDF
+    "plotly>=5.22",         # Interactive charts
+    "kaleido>=0.2",         # Plotly static image export
+]
+
+# Investment price data
+prices = [
+    "yfinance>=0.2",        # Stock/ETF prices
+    "requests>=2.31",       # For crypto API calls
+]
+
+# All optional dependencies
+all = [
+    "personal-finance[dev,web,reports,prices]",
+]
+
+[project.scripts]
+pf = "scripts.pf:main"
+
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ============================================================================
+# Tool Configuration
+# ============================================================================
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "B008",   # do not perform function calls in argument defaults
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["finance"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "pandas.*",
+    "yfinance.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "-ra",
+    "-q",
+]
+markers = [
+    "slow: marks tests as slow",
+    "integration: marks tests as integration tests",
+]
+
+[tool.coverage.run]
+source = ["src/finance"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]
